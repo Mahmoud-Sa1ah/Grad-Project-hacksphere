@@ -73,6 +73,7 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
   aiSummary = '';
   aiNextSteps = '';
   isConsoleExpanded = false;
+  private isNearBottom = true;
 
   stats = [
     { label: "Module Type", value: "Primary", iconName: "lucideShield", color: "text-blue-500", bg: "bg-blue-50" },
@@ -111,13 +112,60 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
       if (id) {
         this.toolId = +id;
         this.loadTool();
+
+        // check for scanId
+        this.route.queryParams.subscribe(qParams => {
+          if (qParams['scanId']) {
+            this.currentScanId = +qParams['scanId'];
+            this.resumeScan();
+          }
+        });
+
         this.setupSignalR();
       }
     });
   }
 
+  resumeScan() {
+    if (!this.currentScanId) return;
+    this.loading = true;
+    this.toolService.getScanDetails(this.currentScanId).subscribe({
+      next: (scan) => {
+        if (scan) {
+          this.target = scan.target;
+          this.customArgs = scan.arguments || '';
+          if (scan.rawOutput) {
+            this.output = scan.rawOutput.split('\n');
+          } else {
+            this.output = ['Resuming scan output stream...', '----------------------------------------'];
+          }
+          if (scan.status === 'Completed' || scan.status === 'Failed' || scan.status === 'Stopped') {
+            this.loading = false;
+            if (scan.aiSummary) {
+              this.aiSummary = scan.aiSummary;
+              this.aiNextSteps = scan.nextSteps || '';
+            }
+          }
+          setTimeout(() => this.scrollToBottom(true), 100);
+        }
+      },
+      error: (err) => {
+        this.toastr.error('Failed to load scan details');
+        this.loading = false;
+      }
+    });
+  }
+
   ngAfterViewChecked() {
-    this.scrollToBottom();
+    if (this.isNearBottom) {
+      this.scrollToBottom();
+    }
+  }
+
+  onScroll(event: any): void {
+    const element = event.target;
+    const threshold = 50;
+    this.isNearBottom = element.scrollHeight - element.scrollTop - element.clientHeight <= threshold;
   }
 
   ngOnDestroy() {
@@ -176,7 +224,8 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
     ];
   }
 
-  scrollToBottom() {
+  scrollToBottom(force = false) {
+    if (!this.isNearBottom && !force) return;
     try {
       if (this.outputContainer) {
         this.outputContainer.nativeElement.scrollTop = this.outputContainer.nativeElement.scrollHeight;
@@ -190,14 +239,49 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    if (!this.toolId) return;
+    if (!this.toolId || !this.tool) return;
 
+    // Strict Domain Verification Check
+    if (this.tool.requiresDomainVerification) {
+      const targetStr = this.target.toLowerCase().trim();
+
+      // 1. Identify if it's a lab port (local ports 32000-65535)
+      const isLabPort = /localhost:\d+/.test(targetStr) || /127\.0\.0\.1:\d+/.test(targetStr);
+      const portMatch = targetStr.match(/:(\d+)/);
+      const port = portMatch ? parseInt(portMatch[1]) : 0;
+      const isLikelyLabPort = isLabPort && port >= 32000;
+
+      if (isLikelyLabPort) {
+        this.proceedWithLaunch();
+      } else {
+        // 2. Check domain verification via backend
+        this.toolService.checkDomain(this.target).subscribe({
+          next: (res) => {
+            if (res.isVerified) {
+              this.proceedWithLaunch();
+            } else {
+              this.toastr.error(`Scanning ${this.target} is restricted. You must verify ownership in your Profile first.`);
+              this.output.push(`SECURITY ALERT: ${this.target} is not a verified domain or active lab.`);
+            }
+          },
+          error: (err) => {
+            this.toastr.error('Verification service error. Please try again.');
+          }
+        });
+      }
+    } else {
+      this.proceedWithLaunch();
+    }
+  }
+
+  private proceedWithLaunch() {
     this.loading = true;
     this.output = ['Initializing tool execution...', 'Connecting to launcher service...', '----------------------------------------'];
+    setTimeout(() => this.scrollToBottom(true), 0);
 
     let toolArgs = '';
     if (this.attackType === 'quick') {
-      toolArgs = ''; // Backend might handle default if empty, or we pass default flags
+      toolArgs = '';
     } else {
       toolArgs = this.customArgs;
     }
@@ -215,7 +299,6 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
       request.localFilePath = this.localFilePath;
     }
 
-    // Use scanTool for advanced features
     this.toolService.scanTool(request).subscribe({
       next: (res: any) => {
         if (res && res.scanId) {

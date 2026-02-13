@@ -23,5 +23,7 @@ public class User
     public DateTime? LastLabSolvedDate { get; set; }
 
     public Role? Role { get; set; }
+    
+    public VerificationStatus Status { get; set; } = VerificationStatus.Verified;
 }
 

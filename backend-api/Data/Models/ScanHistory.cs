@@ -15,5 +15,17 @@ public class ScanHistory
 
     public User? User { get; set; }
     public Tool? Tool { get; set; }
+    
+    public ScanStatus Status { get; set; } = ScanStatus.Pending;
+    public string? ContainerId { get; set; }
+}
+
+public enum ScanStatus
+{
+    Pending,
+    Running,
+    Completed,
+    Failed,
+    Stopped
 }
 

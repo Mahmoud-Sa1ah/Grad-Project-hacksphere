@@ -8,5 +8,6 @@ public interface INotificationService
     Task<List<Notification>> GetUserNotificationsAsync(int userId, bool unreadOnly = false);
     Task MarkAsReadAsync(int notificationId, int userId);
     Task MarkAllAsReadAsync(int userId);
+    Task DeleteNotificationAsync(int notificationId, int userId);
 }
 

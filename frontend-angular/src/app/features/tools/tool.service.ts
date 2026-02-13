@@ -38,4 +38,16 @@ export class ToolService {
     deleteScan(scanId: number): Observable<any> {
         return this.http.delete(`${this.apiUrl}/scans/${scanId}`);
     }
+
+    stopScan(scanId: number): Observable<any> {
+        return this.http.post(`${this.apiUrl}/stop/${scanId}`, {});
+    }
+
+    getScanDetails(scanId: number): Observable<any> {
+        return this.http.get<any>(`${this.apiUrl}/scans/${scanId}`);
+    }
+
+    checkDomain(domain: string): Observable<{ domain: string, isVerified: boolean }> {
+        return this.http.get<{ domain: string, isVerified: boolean }>(`/api/domain/check?domain=${domain}`);
+    }
 }

@@ -6,6 +6,10 @@ export interface Lab {
     category: string;
     labType: string;
     points: number;
+    challengeType?: string; // 'download' | 'container' | null
+    downloadPath?: string;
+    dockerImage?: string;
+    containerPort?: number;
 }
 
 export interface LabResult {

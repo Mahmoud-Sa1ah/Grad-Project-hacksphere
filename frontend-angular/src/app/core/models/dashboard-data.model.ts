@@ -6,6 +6,15 @@ export interface DashboardData {
         createdAt: string;
         hasAISummary: boolean;
     }>;
+    activeScans?: Array<{
+        scanId: number;
+        toolId: number;
+        toolName: string;
+        target: string;
+        createdAt: string;
+        status: string;
+        containerId: string;
+    }>;
     activityFeed: Array<{
         type: string;
         message: string;

@@ -1,11 +1,109 @@
 <div class="bg-gray-50 dark:bg-gray-900 min-h-full p-6">
     <div class="max-w-4xl mx-auto space-y-6">
-        <div class="flex flex-col items-center justify-center py-6 animate-in fade-in slide-in-from-top-4 duration-700">
-            <h1
-                class="text-4xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-electric-purple dark:from-sky-blue dark:to-electric-purple mb-2">
-                Tools Setup Guide</h1>
-            <p class="text-gray-500 dark:text-gray-400 max-w-2xl text-center">Learn how to download, install, and verify
-                security tools for use in HackSphere</p>
+        <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6 flex flex-col items-center">
+            <div class="max-w-4xl w-full space-y-8">
+                <!-- Header -->
+                <div class="text-center space-y-4">
+                    <h1
+                        class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                        Tools Setup & Configuration
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                        Configure your environment for secure and effective penetration testing. Follow these guides to
+                        ensure
+                        compliance and safety.
+                    </p>
+                </div>
+
+                <!-- Security Warning -->
+                <div
+                    class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-2xl p-6 flex flex-col md:flex-row gap-4 items-start">
+                    <div class="p-3 bg-amber-100 dark:bg-amber-800/30 rounded-xl shrink-0">
+                        <ng-icon name="lucideCircleAlert" class="w-8 h-8 text-amber-600 dark:text-amber-500"></ng-icon>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-900 dark:text-amber-400 mb-2">Legal Disclaimer &
+                            Authorisation
+                        </h3>
+                        <p class="text-amber-800 dark:text-amber-200/80 leading-relaxed mb-4">
+                            The tools provided in this platform (Nmap, SQLMap, etc.) are powerful and can cause
+                            disruption if
+                            misused. You must strictly adhere to the following rules:
+                        </p>
+                        <ul class="list-disc list-inside space-y-1 text-amber-800 dark:text-amber-200/80 text-sm">
+                            <li>Only target systems you own or have explicit written permission to test.</li>
+                            <li>Do not scan government, military, or critical infrastructure networks.</li>
+                            <li>Always verify the scope of your engagement before launching any tool.</li>
+                            <li>Use the "Safe Mode" flags unless you understand the impact of aggressive scans.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Guides Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Docker Setup -->
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                        <div
+                            class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
+                            <ng-icon name="lucideFolder" class="w-6 h-6 text-blue-600 dark:text-blue-400"></ng-icon>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Docker Environment</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                            Learn how to set up the containerized environment for tool isolation and safety.
+                        </p>
+                        <button (click)="downloadGuide('docker')"
+                            class="text-blue-600 dark:text-blue-400 font-medium text-sm flex items-center hover:underline">
+                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
+                            Download Guide (PDF)
+                        </button>
+                    </div>
+
+                    <!-- Nmap Config -->
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                        <div
+                            class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
+                            <ng-icon name="lucideInfo" class="w-6 h-6 text-purple-600 dark:text-purple-400"></ng-icon>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Nmap Optimization</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                            Best practices for network discovery, timing templates, and NSE script usage.
+                        </p>
+                        <button (click)="downloadGuide('nmap')"
+                            class="text-purple-600 dark:text-purple-400 font-medium text-sm flex items-center hover:underline">
+                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
+                            Download Cheatsheet (PDF)
+                        </button>
+                    </div>
+
+                    <!-- SQLMap Guide -->
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                        <div
+                            class="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center mb-4">
+                            <ng-icon name="lucideCircleCheck"
+                                class="w-6 h-6 text-orange-600 dark:text-orange-400"></ng-icon>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">SQLMap & Databases</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                            Guide on safe SQL injection testing, tamper scripts, and data extraction.
+                        </p>
+                        <button (click)="downloadGuide('sqlmap')"
+                            class="text-orange-600 dark:text-orange-400 font-medium text-sm flex items-center hover:underline">
+                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
+                            Download Guide (PDF)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-center pt-8">
+                    <a routerLink="/tools"
+                        class="px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold rounded-xl hover:scale-105 transition-transform shadow-lg">
+                        Go to Tools Dashboard
+                    </a>
+                </div>
+            </div>
         </div>
 
         <!-- Overview -->

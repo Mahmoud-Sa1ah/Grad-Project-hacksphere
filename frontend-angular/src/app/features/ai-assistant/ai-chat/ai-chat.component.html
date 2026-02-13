@@ -1,9 +1,17 @@
 <div class="h-[calc(100vh-80px)] p-6 flex flex-col">
     <!-- Header -->
-    <div class="mb-4">
-        <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">AI
-            Security Assistant</h1>
-        <p class="text-gray-500 mt-1">Ask questions, analyze logs, and get security insights.</p>
+    <div class="mb-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">
+                AI
+                Security Assistant</h1>
+            <p class="text-gray-500 mt-1">Ask questions, analyze logs, and get security insights.</p>
+        </div>
+        <button (click)="clearChat()"
+            class="p-2 text-gray-500 hover:text-red-500 hover:bg-gray-100 rounded-lg transition-all"
+            title="Clear Chat History">
+            <ng-icon name="lucideTrash2" class="w-5 h-5"></ng-icon>
+        </button>
     </div>
 
     <!-- Chat Container -->
@@ -11,7 +19,7 @@
         class="flex-1 bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
 
         <!-- Messages Area -->
-        <div class="flex-1 overflow-y-auto p-6 space-y-6" #scrollContainer>
+        <div class="flex-1 overflow-y-auto p-6 space-y-6" #scrollContainer (scroll)="onScroll($event)">
             <div *ngFor="let msg of messages" class="flex items-start gap-4"
                 [ngClass]="{'flex-row-reverse': msg.role === 'user'}">
                 <!-- Avatar -->

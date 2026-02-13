@@ -96,6 +96,17 @@ export class AdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  handleUpdateUserStatus(userId: number, status: string) {
+    this.adminService.updateUserStatus(userId, status).subscribe({
+      next: () => {
+        this.toastr.success(`User status updated to ${status}`);
+        const user = this.users.find(u => u.userId === userId);
+        if (user) user.status = status;
+      },
+      error: (err) => this.toastr.error(err.error?.message || 'Failed to update user status')
+    });
+  }
+
   openNotificationDialog(user: UserData) {
     this.adminService.setUserForNotification(user);
   }

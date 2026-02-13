@@ -35,6 +35,7 @@ public class AdminController : ControllerBase
                 u.Name,
                 u.Email,
                 Role = u.Role != null ? u.Role.RoleName : "Unknown",
+                Status = u.Status.ToString(),
                 u.CreatedAt
             })
             .ToListAsync();
@@ -85,6 +86,23 @@ public class AdminController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok(new { message = "User deleted successfully" });
+    }
+
+    [HttpPut("users/{id}/status")]
+    public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UpdateUserStatusDto dto)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if (user == null)
+            return NotFound(new { message = "User not found" });
+
+        if (Enum.TryParse<VerificationStatus>(dto.Status, true, out var status))
+        {
+            user.Status = status;
+            await _context.SaveChangesAsync();
+            return Ok(new { message = $"User status updated to {status}" });
+        }
+
+        return BadRequest(new { message = "Invalid status" });
     }
 
     [HttpPost("notifications")]
@@ -378,6 +396,11 @@ public class VerifyDomainDto
 {
     public bool Approve { get; set; }
     public string? Comments { get; set; }
+}
+
+public class UpdateUserStatusDto
+{
+    public string Status { get; set; } = string.Empty;
 }
 
 

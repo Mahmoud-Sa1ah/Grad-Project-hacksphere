@@ -48,4 +48,16 @@ public class DomainController : ControllerBase
         var verifications = await _domainService.GetUserVerificationsAsync(userId);
         return Ok(verifications);
     }
+
+    [HttpGet("check")]
+    public async Task<IActionResult> CheckDomainStatus([FromQuery] string domain)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        
+        if (string.IsNullOrWhiteSpace(domain))
+            return BadRequest(new { message = "Domain name is required." });
+
+        var isVerified = await _domainService.IsDomainVerifiedAsync(userId, domain);
+        return Ok(new { domain, isVerified });
+    }
 }

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DashboardService } from './dashboard.service';
+import { ToolService } from '../tools/tool.service';
 import { SignalRService } from '../../core/services/signalr.service';
 import { DashboardData } from '../../core/models/dashboard-data.model';
 import { NgxChartsModule, Color, ScaleType } from '@swimlane/ngx-charts';
@@ -20,10 +21,12 @@ import {
 } from '@ng-icons/lucide';
 import { ToastrService } from 'ngx-toastr';
 
+import { RouterLink } from '@angular/router';
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, NgxChartsModule, NgIconComponent],
+  imports: [CommonModule, NgxChartsModule, NgIconComponent, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   viewProviders: [provideIcons({
@@ -57,6 +60,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   constructor(
     private dashboardService: DashboardService,
     private signalRService: SignalRService,
+    private toolService: ToolService,
     private toastr: ToastrService
   ) { }
 
@@ -138,9 +142,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  handleStopScan(scanId: number) {
+    if (confirm('Are you sure you want to stop this scan?')) {
+      this.toolService.stopScan(scanId).subscribe({
+        next: () => {
+          this.toastr.success('Scan stopped successfully');
+          this.loadDashboard();
+        },
+        error: (err) => {
+          console.error('Failed to stop scan:', err);
+          this.toastr.error('Failed to stop scan');
+        }
+      });
+    }
+  }
+
   getEmptyData(): DashboardData {
     return {
       recentScans: [],
+      activeScans: [],
       activityFeed: [],
       unreadNotifications: 0,
       launcherStatus: { isOnline: false, status: 'Offline' },

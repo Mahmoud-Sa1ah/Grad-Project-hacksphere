@@ -39,6 +39,15 @@ public class LabService : ILabService
         }
 
         var lab = await _labRepository.GetByIdAsync(labId);
+        
+        // Flag validation: if the lab has a flag, check the submission matches
+        if (lab != null && !string.IsNullOrEmpty(lab.Flag))
+        {
+            if (string.IsNullOrEmpty(details) || details.Trim() != lab.Flag)
+            {
+                throw new InvalidOperationException("Incorrect flag. Try again!");
+            }
+        }
         var result = new LabResult
         {
             LabId = labId,
@@ -99,22 +108,6 @@ public class LabService : ILabService
         await _labRepository.SaveChangesAsync();
         await _userRepository.SaveChangesAsync();
 
-        // Generate AI feedback separately
-        if (lab != null)
-        {
-            try
-            {
-                var aiFeedback = await _aiService.GenerateLabFeedbackAsync(details, lab.Title, lab.Description ?? "");
-                result.AIFeedback = aiFeedback;
-                // Since result is tracked by labRepository, we can just save again
-                await _labRepository.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"AI Feedback failed: {ex.Message}");
-            }
-        }
-
         return result;
     }
 
@@ -144,6 +137,119 @@ public class LabService : ILabService
             .ToList();
 
         return uniqueSolvers;
+    }
+    public async Task<LabInstance> StartLabSessionAsync(int userId, int labId)
+    {
+        var existing = await _labRepository.GetLabInstanceAsync(userId, labId);
+        if (existing != null && existing.Status == "Running")
+        {
+            return existing;
+        }
+
+        var lab = await _labRepository.GetByIdAsync(labId);
+        if (lab == null) throw new Exception("Lab not found");
+        if (string.IsNullOrEmpty(lab.DockerImage)) throw new Exception("This lab does not have a container image.");
+
+        // Start Container
+        // docker run -d -P --rm --name lab-{userId}-{labId} {image}
+        var containerName = $"lab-{userId}-{labId}";
+        
+        // Cleanup old if exists
+        try {
+            System.Diagnostics.Process.Start(@"C:\Program Files\Docker\Docker\resources\bin\docker.exe", $"rm -f {containerName}").WaitForExit();
+        } catch {}
+
+        var securityFlags = "--cap-drop=ALL --security-opt=no-new-privileges --memory=\"512m\" --cpus=\"1.0\"";
+        var processInfo = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+            Arguments = $"run -d -P --rm --name {containerName} {securityFlags} {lab.DockerImage}",
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        var process = System.Diagnostics.Process.Start(processInfo);
+        if (process == null) throw new Exception("Failed to start docker process");
+        await process.WaitForExitAsync();
+        
+        if (process.ExitCode != 0) throw new Exception("Failed to start lab container");
+
+        var containerId = (await process.StandardOutput.ReadToEndAsync()).Trim();
+
+        // Get mapped port
+        // docker port {containerName} {internalPort}
+        // Assuming internal port 80 or 8080 or the one defined in Lab.ContainerPort
+        var internalPort = lab.ContainerPort ?? 80;
+        
+        var portProcess = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+            Arguments = $"port {containerName} {internalPort}",
+            RedirectStandardOutput = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        
+        var pProc = System.Diagnostics.Process.Start(portProcess);
+        if (pProc == null) throw new Exception("Failed to get port mapping");
+        await pProc.WaitForExitAsync();
+        var portOutput = await pProc.StandardOutput.ReadToEndAsync();
+        // Output format: 0.0.0.0:32768
+        
+        int assignedPort = 0;
+        if (!string.IsNullOrEmpty(portOutput))
+        {
+            var parts = portOutput.Split(':');
+            if (parts.Length > 1) 
+            {
+                int.TryParse(parts.Last().Trim(), out assignedPort);
+            }
+        }
+
+        var instance = new LabInstance
+        {
+            UserId = userId,
+            LabId = labId,
+            ContainerId = containerName, // storing name as ID for easier management
+            AssignedPort = assignedPort,
+            Status = "Running",
+            StartedAt = DateTime.UtcNow
+        };
+
+        await _labRepository.AddLabInstanceAsync(instance);
+        await _labRepository.SaveChangesAsync();
+
+        return instance;
+    }
+
+    public async Task<bool> StopLabSessionAsync(int userId, int labId)
+    {
+        var instance = await _labRepository.GetLabInstanceAsync(userId, labId);
+        if (instance == null) return false;
+
+        try
+        {
+            var stopInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+                Arguments = $"rm -f {instance.ContainerId}",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            };
+            System.Diagnostics.Process.Start(stopInfo)?.WaitForExit();
+        }
+        catch {}
+
+        instance.Status = "Stopped";
+        await _labRepository.DeleteLabInstanceAsync(instance); // Or keep history? Requirement implied isolation per session.
+        await _labRepository.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<List<LabInstance>> GetActiveLabSessionsAsync(int userId)
+    {
+        return await _labRepository.GetActiveLabInstancesAsync(userId);
     }
 }
 

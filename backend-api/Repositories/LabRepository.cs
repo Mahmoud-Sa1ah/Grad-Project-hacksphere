@@ -74,4 +74,29 @@ public class LabRepository : ILabRepository
     {
         await _context.SaveChangesAsync();
     }
+
+    public async Task<LabInstance?> GetLabInstanceAsync(int userId, int labId)
+    {
+        return await _context.LabInstances
+            .FirstOrDefaultAsync(li => li.UserId == userId && li.LabId == labId);
+    }
+
+    public async Task AddLabInstanceAsync(LabInstance instance)
+    {
+        await _context.LabInstances.AddAsync(instance);
+    }
+
+    public async Task DeleteLabInstanceAsync(LabInstance instance)
+    {
+        _context.LabInstances.Remove(instance);
+        await Task.CompletedTask;
+    }
+
+    public async Task<List<LabInstance>> GetActiveLabInstancesAsync(int userId)
+    {
+        return await _context.LabInstances
+            .Where(li => li.UserId == userId && li.Status == "Running")
+            .Include(li => li.Lab)
+            .ToListAsync();
+    }
 }

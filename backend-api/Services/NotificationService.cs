@@ -66,5 +66,17 @@ public class NotificationService : INotificationService
 
         await _context.SaveChangesAsync();
     }
+
+    public async Task DeleteNotificationAsync(int notificationId, int userId)
+    {
+        var notification = await _context.Notifications
+            .FirstOrDefaultAsync(n => n.NotificationId == notificationId && n.UserId == userId);
+
+        if (notification != null)
+        {
+            _context.Notifications.Remove(notification);
+            await _context.SaveChangesAsync();
+        }
+    }
 }
 

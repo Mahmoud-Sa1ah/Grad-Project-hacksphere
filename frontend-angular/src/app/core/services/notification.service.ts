@@ -38,4 +38,8 @@ export class NotificationService {
     markAllAsRead(): Observable<any> {
         return this.http.post(`${this.apiUrl}/read-all`, {});
     }
+
+    deleteNotification(id: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/${id}`);
+    }
 }

@@ -11,5 +11,9 @@ public class Tool
     public string? DownloadUrl { get; set; } // URL or instructions for downloading the tool
     public byte[]? PackageData { get; set; } // Zip file content stored in database
     public string? PackageExtension { get; set; } // Extension of the uploaded package (e.g., ".zip", ".pdf")
+    
+    public bool RequiresDomainVerification { get; set; } = false;
+    public string? AllowedTargets { get; set; } // Comma-separated or JSON list of allowed targets
+    public string? DockerImage { get; set; } // Docker image name (e.g., "nmap-tool", "sqlmap-tool")
 }
 

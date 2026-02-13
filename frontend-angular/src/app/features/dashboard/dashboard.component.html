@@ -187,8 +187,48 @@
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10 w-full">
-        <!-- Real-time Tool Analytics -->
+        <!-- Real-time Tool Analytics & Active Scans -->
         <div class="lg:col-span-2 space-y-6">
+
+            <!-- Active Scans Panel -->
+            <div *ngIf="(data?.activeScans?.length ?? 0) > 0"
+                class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-6 border border-sky-200/50 dark:border-sky-700/50 shadow-xl shadow-sky-500/10 hover:shadow-2xl transition-all duration-300 animate-fade-in-up">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                        <span class="relative flex h-3 w-3">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+                        </span>
+                        Active Scans
+                    </h2>
+                </div>
+                <div class="space-y-3">
+                    <div *ngFor="let scan of data?.activeScans" [routerLink]="['/tools', scan.toolId]"
+                        [queryParams]="{scanId: scan.scanId}"
+                        class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-gray-100 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="p-2 bg-sky-100 dark:bg-sky-900/50 rounded-lg group-hover:scale-110 transition-transform">
+                                <ng-icon name="lucideZap" class="text-sky-600 dark:text-sky-400" size="20"></ng-icon>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-900 dark:text-white">{{ scan.toolName }}</h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Target: {{ scan.target }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 rounded-full animate-pulse">Running</span>
+                            <button (click)="$event.stopPropagation(); handleStopScan(scan.scanId)"
+                                class="px-3 py-1.5 text-sm bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40 rounded-lg transition-colors border border-red-200 dark:border-red-900/50">
+                                Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-6 border border-gray-200/50 dark:border-gray-700/50 shadow-xl hover:shadow-2xl transition-all duration-300 animate-fade-in-up"
                 style="animation-delay: 0.5s;">
                 <div class="flex items-center justify-between mb-4">

@@ -63,7 +63,7 @@
                         </div>
                         } @else {
                         @for (notif of notifications; track notif.notificationId) {
-                        <div class="p-4 hover:bg-sky-50 dark:hover:bg-space-secondary/20 cursor-pointer transition-all duration-200 group relative border-l-2"
+                        <div class="p-4 pr-14 hover:bg-sky-50 dark:hover:bg-space-secondary/20 cursor-pointer transition-all duration-200 group relative border-l-2"
                             [ngClass]="notif.isRead ? 'border-transparent' : 'border-sky-500 bg-sky-50/30 dark:bg-sky-500/5'"
                             (click)="viewNotification(notif)">
                             <div class="flex justify-between items-start gap-2">
@@ -78,6 +78,13 @@
                             <div class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 leading-relaxed">
                                 {{ notif.message }}
                             </div>
+
+                            <!-- Delete Button -->
+                            <button (click)="deleteNotification($event, notif.notificationId)"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/40 rounded-lg transition-all duration-200 z-20 shadow-sm bg-white/50 dark:bg-space-dark/50 backdrop-blur-sm border border-transparent hover:border-red-200 dark:hover:border-red-800"
+                                title="Delete notification">
+                                <ng-icon name="lucideTrash2" size="16"></ng-icon>
+                            </button>
                         </div>
                         }
                         }

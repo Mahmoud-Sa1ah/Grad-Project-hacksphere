@@ -121,33 +121,18 @@ public class ToolsController : ControllerBase
     public async Task<IActionResult> CreateScan([FromBody] ScanRequestDto scanRequest)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
-        // Domain Verification Protection for Restricted Tools
-        // Example: Nmap -sS requires verified domain unless user is Admin
-        if (!string.IsNullOrEmpty(scanRequest.Arguments) && scanRequest.Arguments.Contains("-sS") && scanRequest.Target != null)
-        {
-            if (!User.IsInRole("Admin")) 
-            {
-               var isVerified = await _domainService.IsDomainVerifiedAsync(userId, scanRequest.Target);
-               if (!isVerified)
-               {
-                   return StatusCode(403, new { message = "Restricted Option Used: SYN Scan (-sS) requires domain ownership verification. Please verify this domain in Settings." });
-               }
-            }
-        }
-
 
         try
         {
+            // ToolService now handles all verification and initial launch
             var scan = await _toolService.CreateScanAsync(userId, scanRequest);
-            // Initiate Docker execution in background
-            var tool = await _toolService.GetToolByIdAsync(scanRequest.ToolId);
-            if (tool != null) {
-                 await _launcherService.LaunchToolAsync(scan.ScanId, userId, tool.ToolName, "", scanRequest.Arguments ?? "");
-            }
             return Ok(scan);
         }
-        catch (InvalidOperationException ex)
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
+        catch (Exception ex)
         {
             return BadRequest(new { message = ex.Message });
         }

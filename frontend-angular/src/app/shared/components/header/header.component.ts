@@ -11,7 +11,8 @@ import {
   lucideLogOut,
   lucideShield,
   lucideX,
-  lucideCheckCheck
+  lucideCheckCheck,
+  lucideTrash2
 } from '@ng-icons/lucide';
 
 import { NotificationService, Notification } from '../../../core/services/notification.service';
@@ -30,7 +31,8 @@ import { NotificationService, Notification } from '../../../core/services/notifi
     lucideLogOut,
     lucideShield,
     lucideX,
-    lucideCheckCheck
+    lucideCheckCheck,
+    lucideTrash2
   })]
 })
 export class HeaderComponent implements OnInit {
@@ -119,6 +121,21 @@ export class HeaderComponent implements OnInit {
       next: () => {
         this.notifications.forEach(n => n.isRead = true);
         this.unreadCount = 0;
+      }
+    });
+  }
+
+  deleteNotification(event: MouseEvent, id: number) {
+    event.stopPropagation();
+    this.notificationService.deleteNotification(id).subscribe({
+      next: () => {
+        const index = this.notifications.findIndex(n => n.notificationId === id);
+        if (index !== -1) {
+          if (!this.notifications[index].isRead) {
+            this.unreadCount = Math.max(0, this.unreadCount - 1);
+          }
+          this.notifications.splice(index, 1);
+        }
       }
     });
   }

@@ -8,6 +8,7 @@ export interface UserData {
     name: string;
     email: string;
     role: string;
+    status: string;
     createdAt: string;
 }
 
@@ -70,6 +71,10 @@ export class AdminService {
 
     deleteUser(userId: number): Observable<any> {
         return this.http.delete(`${this.apiUrl}/admin/users/${userId}`);
+    }
+
+    updateUserStatus(userId: number, status: string): Observable<any> {
+        return this.http.put(`${this.apiUrl}/admin/users/${userId}/status`, { status });
     }
 
     sendNotification(userId: number, title: string, message: string): Observable<any> {

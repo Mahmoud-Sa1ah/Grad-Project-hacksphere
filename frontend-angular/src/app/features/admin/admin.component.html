@@ -28,6 +28,7 @@
                             <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Name</th>
                             <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Email</th>
                             <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Role</th>
+                            <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Status</th>
                             <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Created</th>
                             <th class="text-left py-3 px-4 text-gray-700 dark:text-gray-300">Actions</th>
                         </tr>
@@ -45,11 +46,30 @@
                                     {{ u.role }}
                                 </span>
                             </td>
+                            <td class="py-3 px-4">
+                                <span [class]="'px-2 py-1 rounded text-xs ' + (u.status === 'Verified' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                    u.status === 'Rejected' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' :
+                                    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200')">
+                                    {{ u.status || 'Pending' }}
+                                </span>
+                            </td>
                             <td class="py-3 px-4 text-gray-600 dark:text-gray-400 text-sm">
                                 {{ u.createdAt | date }}
                             </td>
                             <td class="py-3 px-4">
                                 <div class="flex items-center space-x-2">
+                                    @if (u.status !== 'Verified') {
+                                    <button class="p-2 text-green-400 hover:bg-green-900/30 rounded" title="Verify User"
+                                        (click)="handleUpdateUserStatus(u.userId, 'Verified')">
+                                        <ng-icon name="lucideCheck" size="16"></ng-icon>
+                                    </button>
+                                    }
+                                    @if (u.status !== 'Rejected') {
+                                    <button class="p-2 text-red-400 hover:bg-red-900/30 rounded" title="Reject User"
+                                        (click)="handleUpdateUserStatus(u.userId, 'Rejected')">
+                                        <ng-icon name="lucideX" size="16"></ng-icon>
+                                    </button>
+                                    }
                                     <button class="p-2 text-blue-400 hover:bg-blue-900/30 rounded"
                                         title="Send Notification" (click)="openNotificationDialog(u)">
                                         <ng-icon name="lucideSend" size="16"></ng-icon>

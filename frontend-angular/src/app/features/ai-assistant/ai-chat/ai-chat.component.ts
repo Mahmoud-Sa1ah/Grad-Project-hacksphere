@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AIService } from '../ai.service';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideSend, lucideBot, lucideUser, lucideLoader, lucidePaperclip, lucideFileText, lucideX } from '@ng-icons/lucide';
+import { lucideSend, lucideBot, lucideUser, lucideLoader, lucidePaperclip, lucideFileText, lucideX, lucideTrash2 } from '@ng-icons/lucide';
 import { ToastrService } from 'ngx-toastr';
 
 interface ChatMessage {
@@ -18,7 +18,7 @@ interface ChatMessage {
     imports: [CommonModule, FormsModule, NgIconComponent],
     templateUrl: './ai-chat.component.html',
     styleUrl: './ai-chat.component.css',
-    viewProviders: [provideIcons({ lucideSend, lucideBot, lucideUser, lucideLoader, lucidePaperclip, lucideFileText, lucideX })]
+    viewProviders: [provideIcons({ lucideSend, lucideBot, lucideUser, lucideLoader, lucidePaperclip, lucideFileText, lucideX, lucideTrash2 })]
 })
 export class AIChatComponent implements OnInit, AfterViewChecked {
     @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
@@ -29,6 +29,7 @@ export class AIChatComponent implements OnInit, AfterViewChecked {
     selectedFile: File | null = null;
     fileBase64: string | null = null;
     @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+    private isNearBottom = true;
 
     recommendations = [
         'Analyze my last scan',
@@ -44,21 +45,62 @@ export class AIChatComponent implements OnInit, AfterViewChecked {
     ) { }
 
     ngOnInit() {
-        this.messages.push({
-            role: 'assistant',
-            content: 'Hello! I am your AI Security Assistant. How can I help you with your pentesting tasks today?',
-            timestamp: new Date()
-        });
+        this.loadHistory();
+        if (this.messages.length === 0) {
+            this.messages.push({
+                role: 'assistant',
+                content: 'Hello! I am your AI Security Assistant. How can I help you with your pentesting tasks today?',
+                timestamp: new Date()
+            });
+        }
     }
 
     ngAfterViewChecked() {
-        this.scrollToBottom();
+        if (this.isNearBottom) {
+            this.scrollToBottom();
+        }
     }
 
-    scrollToBottom(): void {
+    onScroll(event: any): void {
+        const element = event.target;
+        const threshold = 50;
+        this.isNearBottom = element.scrollHeight - element.scrollTop - element.clientHeight <= threshold;
+    }
+
+    scrollToBottom(force = false): void {
+        if (!this.isNearBottom && !force) return;
         try {
             this.scrollContainer.nativeElement.scrollTop = this.scrollContainer.nativeElement.scrollHeight;
         } catch (err) { }
+    }
+
+    loadHistory() {
+        const history = localStorage.getItem('ai_chat_history');
+        if (history) {
+            try {
+                this.messages = JSON.parse(history).map((m: any) => ({
+                    ...m,
+                    timestamp: new Date(m.timestamp)
+                }));
+            } catch (e) {
+                console.error('Failed to parse chat history', e);
+            }
+        }
+    }
+
+    saveHistory() {
+        localStorage.setItem('ai_chat_history', JSON.stringify(this.messages));
+    }
+
+    clearChat() {
+        if (confirm('Are you sure you want to clear the chat history?')) {
+            this.messages = [{
+                role: 'assistant',
+                content: 'Chat history cleared. How can I help you?',
+                timestamp: new Date()
+            }];
+            this.saveHistory();
+        }
     }
 
     useRecommendation(text: string) {
@@ -110,6 +152,9 @@ export class AIChatComponent implements OnInit, AfterViewChecked {
             timestamp: new Date()
         });
 
+        this.saveHistory();
+        setTimeout(() => this.scrollToBottom(true), 0);
+
         this.newMessage = '';
         const fileToUpload = this.selectedFile;
         this.removeFile(); // Clear selection for next message
@@ -122,6 +167,7 @@ export class AIChatComponent implements OnInit, AfterViewChecked {
                     content: res.response,
                     timestamp: new Date()
                 });
+                this.saveHistory();
                 this.loading = false;
             },
             error: (err: any) => {
@@ -131,6 +177,7 @@ export class AIChatComponent implements OnInit, AfterViewChecked {
                     content: 'Sorry, I encountered an error.',
                     timestamp: new Date()
                 });
+                this.saveHistory();
                 this.loading = false;
             }
         });

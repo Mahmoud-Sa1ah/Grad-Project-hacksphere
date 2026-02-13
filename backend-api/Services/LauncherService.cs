@@ -35,53 +35,62 @@ public class LauncherService : ILauncherService
                 
                 try
                 {
-                    // Construct path to tool executable in tools-containerized directory
-                    // Assuming structure: ../tools-containerized/{ToolName}/{BinaryName or ToolName.exe}
-                    var currentDir = Directory.GetCurrentDirectory();
-                    var toolsDir = Path.GetFullPath(Path.Combine(currentDir, "..", "tools-containerized"));
-                    
-                    // Use the specific folder for the tool
-                    var toolFolder = Path.Combine(toolsDir, toolName);
-                    
-                    // Try to find the executable. Preference:
-                    // 1. ToolName.exe inside ToolName folder
-                    // 2. nmap.exe (common lowercase) inside ToolName folder
-                    var executablePath = Path.Combine(toolFolder, $"{toolName}.exe");
-                    
-                    if (!File.Exists(executablePath))
+                    // Update Status to Running
+                    var scan = await context.ScanHistory.FindAsync(scanId);
+                    if (scan != null)
                     {
-                        // Try lowercase
-                        executablePath = Path.Combine(toolFolder, $"{toolName.ToLower()}.exe");
-                        
-                        // If still not found, try without .exe (for linux compatibility or if extension is already in name, though user said .exe)
-                        if (!File.Exists(executablePath))
-                        {
-                            executablePath = Path.Combine(toolFolder, toolName);
-                        }
+                        scan.Status = ScanStatus.Running;
+                        await context.SaveChangesAsync();
                     }
 
-                    if (!File.Exists(executablePath))
-                    {
-                         await _hubContext.Clients.Group(scanId.ToString()).SendAsync("ScanOutput", new { output = $"[ERROR] Tool executable not found at: {executablePath}" });
-                         return;
-                    }
+                    // Determine Docker Image
+                    // For now, simpler mapping or use toolName directly if image exists
+                    // In a real scenario, we'd pull from Tool.DockerImage
+                    // Defaulting to "alpine" or specific images we created
+                    string imageName = "alpine"; 
+                    if (toolName.Equals("Nmap", StringComparison.OrdinalIgnoreCase))
+                        imageName = "nmap-tool"; // Assumed built image name
+                    else if (toolName.Equals("SQLMap", StringComparison.OrdinalIgnoreCase))
+                        imageName = "sqlmap-tool";
+
+                    // Generate unique container name
+                    var containerName = $"scan-{scanId}-{Guid.NewGuid().ToString().Substring(0, 8)}";
+                    
+                    // Construct Docker command with security hardening
+                    string securityFlags = "--cap-drop=ALL --security-opt=no-new-privileges --memory=\"512m\" --cpus=\"1.0\"";
+                    
+                    // Nmap needs NET_RAW for SYN scans (-sS)
+                    if (toolName.Equals("Nmap", StringComparison.OrdinalIgnoreCase))
+                        securityFlags += " --cap-add=NET_RAW";
+
+                    // SANITIZATION: Block dangerous docker flags in arguments
+                    var sanitizedArguments = SanitizeArguments(arguments);
+
+                    var dockerArgs = $"run --rm --name {containerName} {securityFlags} {imageName} {sanitizedArguments}";
 
                     var processStartInfo = new System.Diagnostics.ProcessStartInfo
                     {
-                        FileName = executablePath,
-                        Arguments = arguments,
+                        FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+                        Arguments = dockerArgs,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
                         UseShellExecute = false,
-                        CreateNoWindow = true,
-                        WorkingDirectory = toolFolder // Set working directory to the tool's folder
+                        CreateNoWindow = true
                     };
 
                     using var process = new System.Diagnostics.Process();
                     process.StartInfo = processStartInfo;
                     
+                    // Store process (which is the docker cli client, not the container itself, but good enough for tracking)
                     RunningProcesses.TryAdd(scanId, process);
                     
+                    // Update DB with ContainerId (Name)
+                    if (scan != null)
+                    {
+                        scan.ContainerId = containerName;
+                        await context.SaveChangesAsync();
+                    }
+
                     var fullOutputBuilder = new System.Text.StringBuilder();
 
                     process.OutputDataReceived += async (sender, e) =>
@@ -90,7 +99,10 @@ public class LauncherService : ILauncherService
                         {
                             var line = e.Data + Environment.NewLine;
                             lock(fullOutputBuilder) { fullOutputBuilder.Append(line); }
+                            // Stream to UI via SignalR
                             await _hubContext.Clients.All.SendAsync("ScanOutput", new { ScanId = scanId, Output = line });
+                            // Determine if we should optimize DB writes (buffering) - for now direct
+                            await UpdateScanOutput(scanId, line);
                         }
                     };
 
@@ -101,6 +113,7 @@ public class LauncherService : ILauncherService
                             var line = "ERROR: " + e.Data + Environment.NewLine;
                             lock(fullOutputBuilder) { fullOutputBuilder.Append(line); }
                             await _hubContext.Clients.All.SendAsync("ScanOutput", new { ScanId = scanId, Output = line });
+                            await UpdateScanOutput(scanId, line);
                         }
                     };
 
@@ -113,39 +126,118 @@ public class LauncherService : ILauncherService
                     RunningProcesses.TryRemove(scanId, out _);
 
                     // Process complete
+                    // Verify if it failed
+                    if (process.ExitCode != 0)
+                    {
+                        var failMsg = $"Process exited with code {process.ExitCode}";
+                        await UpdateScanOutput(scanId, failMsg);
+                    }
+
+                    // Update Status to Completed/Failed
+                    // Refetch scan as context might be stale or disposed if long running
+                    // Actually we are in the same scope
+                    var finalScan = await context.ScanHistory.FindAsync(scanId);
+                    if (finalScan != null)
+                    {
+                        finalScan.Status = process.ExitCode == 0 ? ScanStatus.Completed : ScanStatus.Failed;
+                        await context.SaveChangesAsync();
+                    }
+
                     await HandleScanCompleteAsync(scanId, userId, fullOutputBuilder.ToString());
                 }
                 catch (Exception ex)
                 {
-                    var errorMsg = $"FAILED TO LAUNCH TOOL: {ex.Message}";
+                    var errorMsg = $"FAILED TO LAUNCH DOCKER TOOL: {ex.Message}";
                     await UpdateScanOutput(scanId, errorMsg);
                     await _hubContext.Clients.All.SendAsync("ScanOutput", new { ScanId = scanId, Output = errorMsg });
+                    
+                    var failedScan = await context.ScanHistory.FindAsync(scanId);
+                    if (failedScan != null)
+                    {
+                        failedScan.Status = ScanStatus.Failed;
+                        await context.SaveChangesAsync();
+                    }
                 }
             }
         });
         await Task.CompletedTask;
     }
 
+    private string SanitizeArguments(string arguments)
+    {
+        if (string.IsNullOrEmpty(arguments)) return string.Empty;
+
+        // Block injection of dangerous docker run/exec flags
+        string[] forbidden = { 
+            "--privileged", "--mount", "-v ", "--volume", "--cap-add", 
+            "--security-opt", "--pid", "--network", "--userns", "--uts", 
+            "--ipc", "--device", "--entrypoint", "--privileged"
+        };
+
+        foreach (var flag in forbidden)
+        {
+            if (arguments.Contains(flag, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"Security Policy Violation: Forbidden flag '{flag}' detected in tool arguments.");
+            }
+        }
+
+        return arguments;
+    }
+
     public async Task StopToolAsync(int scanId)
     {
+        // Try to get process (Docker CLI)
         if (RunningProcesses.TryRemove(scanId, out var process))
         {
             try
             {
                 if (!process.HasExited)
                 {
-                    process.Kill(true);
+                    process.Kill(true); // Kills the CLI, but container might still run? 
+                    // Since we used --rm and attached mode, killing CLI *should* stop container if valid, but often it detaches.
+                    // Better validation needed often, but for now strict kill.
                 }
             }
             catch (Exception ex)
             {
-                // Process might have already exited or access denied
-                Console.WriteLine($"Error stopping process for scan {scanId}: {ex.Message}");
+                Console.WriteLine($"Error killing docker cli process {scanId}: {ex.Message}");
             }
+        }
 
-            // Create scope for DB update
-            await UpdateScanOutput(scanId, $"{Environment.NewLine}[!] PROCESS STOPPED BY USER.{Environment.NewLine}");
-            await _hubContext.Clients.All.SendAsync("ScanOutput", new { ScanId = scanId, Output = $"{Environment.NewLine}[!] PROCESS STOPPED BY USER.{Environment.NewLine}" });
+        // Also explicitly stop the container using the ContainerId from DB
+        using (var scope = _scopeFactory.CreateScope())
+        {
+             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+             var scan = await context.ScanHistory.FindAsync(scanId);
+             
+             if (scan != null)
+             {
+                 scan.Status = ScanStatus.Stopped; // Mark as stopped
+                 await context.SaveChangesAsync();
+
+                 if (!string.IsNullOrEmpty(scan.ContainerId))
+                 {
+                     try
+                     {
+                         var stopInfo = new System.Diagnostics.ProcessStartInfo
+                         {
+                             FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+                             Arguments = $"stop {scan.ContainerId}",
+                             CreateNoWindow = true,
+                             UseShellExecute = false
+                         };
+                         System.Diagnostics.Process.Start(stopInfo);
+                     }
+                     catch (Exception ex)
+                     {
+                         Console.WriteLine($"Error stopping container {scan.ContainerId}: {ex.Message}");
+                     }
+                 }
+             }
+
+             await UpdateScanOutput(scanId, $"{Environment.NewLine}[!] PROCESS STOPPED BY USER.{Environment.NewLine}");
+             await _hubContext.Clients.All.SendAsync("ScanOutput", new { ScanId = scanId, Output = $"{Environment.NewLine}[!] PROCESS STOPPED BY USER.{Environment.NewLine}" });
         }
     }
 

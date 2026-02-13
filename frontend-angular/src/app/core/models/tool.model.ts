@@ -9,4 +9,5 @@ export interface Tool {
     lastUpdated?: string;
     author?: string;
     packageExtension?: string;
+    requiresDomainVerification: boolean;
 }

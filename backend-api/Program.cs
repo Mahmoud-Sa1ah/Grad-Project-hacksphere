@@ -205,7 +205,16 @@ try
         "ALTER TABLE Users ADD COLUMN LastLabSolvedDate DATETIME(6) NULL;",
         "ALTER TABLE Labs ADD COLUMN Points INT NOT NULL DEFAULT 0;",
         "ALTER TABLE Tools ADD COLUMN PackageExtension VARCHAR(10) NULL;",
-        "ALTER TABLE ScanHistory ADD COLUMN VulnerabilityCount INT NOT NULL DEFAULT 0;"
+        "ALTER TABLE ScanHistory ADD COLUMN VulnerabilityCount INT NOT NULL DEFAULT 0;",
+        "ALTER TABLE Users ADD COLUMN Status INT NOT NULL DEFAULT 1;", // 1 = Verified as default
+        "ALTER TABLE Tools ADD COLUMN RequiresDomainVerification BOOLEAN NOT NULL DEFAULT FALSE;",
+        "ALTER TABLE Tools ADD COLUMN AllowedTargets LONGTEXT NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN Status INT NOT NULL DEFAULT 0;",
+        "ALTER TABLE ScanHistory ADD COLUMN ContainerId VARCHAR(100) NULL;",
+        "ALTER TABLE Tools ADD COLUMN DockerImage VARCHAR(100) NULL;",
+        "ALTER TABLE Labs ADD COLUMN DockerImage VARCHAR(100) NULL;",
+        "ALTER TABLE Labs ADD COLUMN ContainerPort INT NULL;",
+        "CREATE TABLE IF NOT EXISTS LabInstances (InstanceId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, LabId INT NOT NULL, ContainerId VARCHAR(100), AssignedPort INT NOT NULL, Status VARCHAR(20) NOT NULL, StartedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE, FOREIGN KEY (LabId) REFERENCES Labs(LabId) ON DELETE CASCADE);"
     };
 
     foreach (var sql in migrations)

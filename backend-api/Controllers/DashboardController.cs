@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PentestHub.API.Data;
 using PentestHub.API.Services;
+using PentestHub.API.Data.Models;
 using System.Security.Claims;
 
 namespace PentestHub.API.Controllers;
@@ -167,8 +168,25 @@ public class DashboardController : ControllerBase
             Value = h.Total > 0 ? (int)((double)h.Successful / h.Total * 100) : 0
         }).ToList();
 
+        // Active scans
+        var activeScans = await _context.ScanHistory
+            .Include(s => s.Tool)
+            .Where(s => s.UserId == userId && (s.Status == ScanStatus.Running || s.Status == ScanStatus.Pending))
+            .Select(s => new
+            {
+                s.ScanId,
+                ToolId = s.ToolId,
+                ToolName = s.Tool != null ? s.Tool.ToolName : "Unknown",
+                s.Target,
+                s.CreatedAt,
+                Status = s.Status.ToString(),
+                ContainerId = s.ContainerId
+            })
+            .ToListAsync();
+
         return Ok(new
         {
+            ActiveScans = activeScans,
             RecentScans = recentScans,
             ActivityFeed = activityFeed,
             UnreadNotifications = unreadCount,

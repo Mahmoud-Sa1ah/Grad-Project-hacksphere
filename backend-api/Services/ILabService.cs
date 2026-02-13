@@ -9,4 +9,7 @@ public interface ILabService
     Task<LabResult> SubmitLabResultAsync(int userId, int labId, string details);
     Task<List<LabResult>> GetUserLabResultsAsync(int userId);
     Task<List<object>> GetLabSolversAsync(int labId);
+    Task<LabInstance> StartLabSessionAsync(int userId, int labId);
+    Task<bool> StopLabSessionAsync(int userId, int labId);
+    Task<List<LabInstance>> GetActiveLabSessionsAsync(int userId);
 }

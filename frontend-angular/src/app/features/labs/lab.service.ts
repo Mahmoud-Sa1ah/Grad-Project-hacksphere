@@ -30,4 +30,16 @@ export class LabService {
     getSolvers(labId: number): Observable<any[]> {
         return this.http.get<any[]>(`${this.apiUrl}/${labId}/solvers`);
     }
+
+    downloadChallenge(labId: number): Observable<Blob> {
+        return this.http.get(`${this.apiUrl}/${labId}/download`, { responseType: 'blob' });
+    }
+
+    startLab(labId: number): Observable<any> {
+        return this.http.post(`${this.apiUrl}/${labId}/start`, {});
+    }
+
+    stopLab(labId: number): Observable<any> {
+        return this.http.post(`${this.apiUrl}/${labId}/stop`, {});
+    }
 }

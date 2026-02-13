@@ -1,4 +1,6 @@
-﻿namespace PentestHub.API.Data.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace PentestHub.API.Data.Models;
 
 public class Lab
 {
@@ -9,5 +11,14 @@ public class Lab
     public string? Category { get; set; }
     public string? LabType { get; set; }
     public int Points { get; set; }
+    
+    public string? DockerImage { get; set; }
+    public int? ContainerPort { get; set; } // Internal port to expose
+    
+    // Challenge fields
+    [JsonIgnore]
+    public string? Flag { get; set; } // The correct flag for validation (never exposed to client)
+    public string? DownloadPath { get; set; } // Relative path to downloadable challenge file
+    public string? ChallengeType { get; set; } // "download", "container", or null (classic lab)
 }
 

@@ -23,6 +23,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<DomainVerification> DomainVerifications { get; set; }
     public DbSet<Badge> Badges { get; set; }
     public DbSet<UserBadge> UserBadges { get; set; }
+    public DbSet<LabInstance> LabInstances { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -116,6 +117,9 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.Difficulty).HasMaxLength(20);
             entity.Property(e => e.Category).HasMaxLength(50);
             entity.Property(e => e.LabType).HasMaxLength(50);
+            entity.Property(e => e.Flag).HasMaxLength(500);
+            entity.Property(e => e.DownloadPath).HasMaxLength(500);
+            entity.Property(e => e.ChallengeType).HasMaxLength(50);
         });
 
         // LabResult configuration
@@ -195,6 +199,20 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(e => e.Badge)
                   .WithMany()
                   .HasForeignKey(e => e.BadgeId);
+        });
+
+        // LabInstance configuration
+        modelBuilder.Entity<LabInstance>(entity =>
+        {
+            entity.HasKey(e => e.InstanceId);
+            entity.HasOne(e => e.User)
+                  .WithMany()
+                  .HasForeignKey(e => e.UserId);
+            entity.HasOne(e => e.Lab)
+                  .WithMany()
+                  .HasForeignKey(e => e.LabId);
+            entity.Property(e => e.ContainerId).HasMaxLength(100);
+            entity.Property(e => e.Status).IsRequired().HasMaxLength(20);
         });
 
         // Seed initial data
@@ -292,12 +310,20 @@ public class ApplicationDbContext : DbContext
 
         for (int i = 0; i < toolNames.Length; i++)
         {
+            var requiresVerification = false;
+            // Enable verification for specific dangerous tools
+            if (toolNames[i].Item1 == "Nmap" || toolNames[i].Item1 == "SQLMap")
+            {
+                requiresVerification = true;
+            }
+
             tools.Add(new Tool
             {
                 ToolId = i + 1,
                 ToolName = toolNames[i].Item1,
                 Description = toolNames[i].Item2,
-                Category = toolNames[i].Item3
+                Category = toolNames[i].Item3,
+                RequiresDomainVerification = requiresVerification
             });
         }
 
@@ -405,6 +431,34 @@ public class ApplicationDbContext : DbContext
                 Category = "Reverse Engineering",
                 LabType = "Reverse Engineering",
                 Points = 50
+            }
+            ,
+            new Lab
+            {
+                LabId = 11,
+                Title = "calc",
+                Description = "Download the challenge binary and reverse engineer it to find the hidden flag.\n\nThis is a classic reverse engineering challenge — analyze the executable, understand its logic, and extract the flag.\n\nFlag format: HackSphere{.....}",
+                Difficulty = "Intermediate",
+                Category = "Reverse Engineering",
+                LabType = "Reverse",
+                Points = 30,
+                Flag = "HackSphere{Ha@ck_The_3ky_reverse}",
+                DownloadPath = "challenge-containerized/Reverse/calc.7z",
+                ChallengeType = "download"
+            },
+            new Lab
+            {
+                LabId = 12,
+                Title = "cash me",
+                Description = "Start the challenge machine and navigate to the provided IP address in your browser. Explore the web application, find the vulnerability, and capture the flag.\n\nThis is a web exploitation challenge — look for common web vulnerabilities and exploit them to extract the flag.\n\nFlag format: HackSphere{.....}",
+                Difficulty = "Intermediate",
+                Category = "Web Security",
+                LabType = "Web",
+                Points = 30,
+                Flag = "HackSphere{Ha@ck_The_3ky_web}",
+                DockerImage = "hacksphere-cashme",
+                ContainerPort = 80,
+                ChallengeType = "container"
             }
         };
 

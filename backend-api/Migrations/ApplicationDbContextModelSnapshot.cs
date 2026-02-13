@@ -203,6 +203,13 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
+                    b.Property<string>("ChallengeType")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("ContainerPort")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
@@ -210,6 +217,17 @@ namespace PentestHub.API.Migrations
                     b.Property<string>("Difficulty")
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<string>("DockerImage")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("DownloadPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Flag")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.Property<string>("LabType")
                         .HasMaxLength(50)
@@ -327,7 +345,73 @@ namespace PentestHub.API.Migrations
                             LabType = "Reverse Engineering",
                             Points = 50,
                             Title = "Reverse Engineering"
+                        },
+                        new
+                        {
+                            LabId = 11,
+                            Category = "Reverse Engineering",
+                            ChallengeType = "download",
+                            Description = "Download the challenge binary and reverse engineer it to find the hidden flag.\n\nThis is a classic reverse engineering challenge — analyze the executable, understand its logic, and extract the flag.\n\nFlag format: HackSphere{.....}",
+                            Difficulty = "Intermediate",
+                            DownloadPath = "challenge-containerized/Reverse/calc.7z",
+                            Flag = "HackSphere{Ha@ck_The_3ky_reverse}",
+                            LabType = "Reverse",
+                            Points = 30,
+                            Title = "calc"
+                        },
+                        new
+                        {
+                            LabId = 12,
+                            Category = "Web Security",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Start the challenge machine and navigate to the provided IP address in your browser. Explore the web application, find the vulnerability, and capture the flag.\n\nThis is a web exploitation challenge — look for common web vulnerabilities and exploit them to extract the flag.\n\nFlag format: HackSphere{.....}",
+                            Difficulty = "Intermediate",
+                            DockerImage = "hacksphere-cashme",
+                            Flag = "HackSphere{Ha@ck_The_3ky_web}",
+                            LabType = "Web",
+                            Points = 30,
+                            Title = "cash me"
                         });
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.LabInstance", b =>
+                {
+                    b.Property<int>("InstanceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("InstanceId"));
+
+                    b.Property<int>("AssignedPort")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContainerId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("LabId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("InstanceId");
+
+                    b.HasIndex("LabId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LabInstances");
                 });
 
             modelBuilder.Entity("PentestHub.API.Data.Models.LabResult", b =>
@@ -484,11 +568,17 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<string>("ContainerId")
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("RawOutput")
                         .HasColumnType("LONGTEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<string>("Target")
                         .IsRequired()
@@ -499,6 +589,9 @@ namespace PentestHub.API.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VulnerabilityCount")
                         .HasColumnType("int");
 
                     b.HasKey("ScanId");
@@ -518,6 +611,9 @@ namespace PentestHub.API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("ToolId"));
 
+                    b.Property<string>("AllowedTargets")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("BinaryName")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
@@ -530,6 +626,9 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("DockerImage")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("DownloadUrl")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -537,9 +636,16 @@ namespace PentestHub.API.Migrations
                     b.Property<byte[]>("PackageData")
                         .HasColumnType("LONGBLOB");
 
+                    b.Property<string>("PackageExtension")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
                     b.Property<string>("RequiredExtensions")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("RequiresDomainVerification")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("ToolName")
                         .IsRequired()
@@ -556,6 +662,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 1,
                             Category = "Network",
                             Description = "Network mapper and port scanner",
+                            RequiresDomainVerification = true,
                             ToolName = "Nmap"
                         },
                         new
@@ -563,6 +670,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 2,
                             Category = "Exploitation",
                             Description = "Penetration testing framework",
+                            RequiresDomainVerification = false,
                             ToolName = "Metasploit"
                         },
                         new
@@ -570,6 +678,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 3,
                             Category = "Web",
                             Description = "Web application security testing",
+                            RequiresDomainVerification = false,
                             ToolName = "Burp Suite"
                         },
                         new
@@ -577,6 +686,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 4,
                             Category = "Network",
                             Description = "Network protocol analyzer",
+                            RequiresDomainVerification = false,
                             ToolName = "Wireshark"
                         },
                         new
@@ -584,6 +694,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 5,
                             Category = "Wireless",
                             Description = "WiFi security auditing",
+                            RequiresDomainVerification = false,
                             ToolName = "Aircrack-ng"
                         },
                         new
@@ -591,6 +702,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 6,
                             Category = "Password",
                             Description = "Password cracking",
+                            RequiresDomainVerification = false,
                             ToolName = "John the Ripper"
                         },
                         new
@@ -598,6 +710,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 7,
                             Category = "Password",
                             Description = "Advanced password recovery",
+                            RequiresDomainVerification = false,
                             ToolName = "Hashcat"
                         },
                         new
@@ -605,6 +718,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 8,
                             Category = "Web",
                             Description = "SQL injection tool",
+                            RequiresDomainVerification = true,
                             ToolName = "SQLMap"
                         },
                         new
@@ -612,6 +726,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 9,
                             Category = "Web",
                             Description = "Web server scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Nikto"
                         },
                         new
@@ -619,6 +734,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 10,
                             Category = "Web",
                             Description = "Web app security scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "OWASP ZAP"
                         },
                         new
@@ -626,6 +742,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 11,
                             Category = "Password",
                             Description = "Network login cracker",
+                            RequiresDomainVerification = false,
                             ToolName = "Hydra"
                         },
                         new
@@ -633,6 +750,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 12,
                             Category = "Vulnerability",
                             Description = "Vulnerability scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Nessus"
                         },
                         new
@@ -640,6 +758,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 13,
                             Category = "Vulnerability",
                             Description = "Vulnerability management",
+                            RequiresDomainVerification = false,
                             ToolName = "OpenVAS"
                         },
                         new
@@ -647,6 +766,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 14,
                             Category = "Network",
                             Description = "Fast port scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Masscan"
                         },
                         new
@@ -654,6 +774,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 15,
                             Category = "Web",
                             Description = "Web content scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Dirb"
                         },
                         new
@@ -661,6 +782,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 16,
                             Category = "Web",
                             Description = "Directory/file brute forcer",
+                            RequiresDomainVerification = false,
                             ToolName = "Gobuster"
                         },
                         new
@@ -668,6 +790,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 17,
                             Category = "Vulnerability",
                             Description = "Vulnerability scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Nuclei"
                         },
                         new
@@ -675,6 +798,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 18,
                             Category = "Reconnaissance",
                             Description = "Subdomain discovery",
+                            RequiresDomainVerification = false,
                             ToolName = "Subfinder"
                         },
                         new
@@ -682,6 +806,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 19,
                             Category = "Reconnaissance",
                             Description = "In-depth attack surface mapping",
+                            RequiresDomainVerification = false,
                             ToolName = "Amass"
                         },
                         new
@@ -689,6 +814,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 20,
                             Category = "Reconnaissance",
                             Description = "Shodan search interface",
+                            RequiresDomainVerification = false,
                             ToolName = "Shodan CLI"
                         },
                         new
@@ -696,6 +822,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 21,
                             Category = "Reconnaissance",
                             Description = "Email/subdomain/people harvester",
+                            RequiresDomainVerification = false,
                             ToolName = "TheHarvester"
                         },
                         new
@@ -703,6 +830,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 22,
                             Category = "Reconnaissance",
                             Description = "Reconnaissance framework",
+                            RequiresDomainVerification = false,
                             ToolName = "Recon-ng"
                         },
                         new
@@ -710,6 +838,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 23,
                             Category = "Reconnaissance",
                             Description = "Link analysis tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Maltego"
                         },
                         new
@@ -717,6 +846,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 24,
                             Category = "Exploitation",
                             Description = "Adversary simulation",
+                            RequiresDomainVerification = false,
                             ToolName = "Cobalt Strike"
                         },
                         new
@@ -724,6 +854,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 25,
                             Category = "Exploitation",
                             Description = "Post-exploitation framework",
+                            RequiresDomainVerification = false,
                             ToolName = "Empire"
                         },
                         new
@@ -731,6 +862,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 26,
                             Category = "Post-Exploitation",
                             Description = "Credential extraction",
+                            RequiresDomainVerification = false,
                             ToolName = "Mimikatz"
                         },
                         new
@@ -738,6 +870,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 27,
                             Category = "Post-Exploitation",
                             Description = "Active Directory analysis",
+                            RequiresDomainVerification = false,
                             ToolName = "BloodHound"
                         },
                         new
@@ -745,6 +878,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 28,
                             Category = "Post-Exploitation",
                             Description = "Network protocols library",
+                            RequiresDomainVerification = false,
                             ToolName = "Impacket"
                         },
                         new
@@ -752,6 +886,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 29,
                             Category = "Post-Exploitation",
                             Description = "LLMNR/NBT-NS poisoner",
+                            RequiresDomainVerification = false,
                             ToolName = "Responder"
                         },
                         new
@@ -759,6 +894,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 30,
                             Category = "Network",
                             Description = "Network attack framework",
+                            RequiresDomainVerification = false,
                             ToolName = "Bettercap"
                         },
                         new
@@ -766,6 +902,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 31,
                             Category = "Network",
                             Description = "Network security tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Ettercap"
                         },
                         new
@@ -773,6 +910,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 32,
                             Category = "Network",
                             Description = "Network monitor",
+                            RequiresDomainVerification = false,
                             ToolName = "EtherApe"
                         },
                         new
@@ -780,6 +918,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 33,
                             Category = "Network",
                             Description = "Packet analyzer",
+                            RequiresDomainVerification = false,
                             ToolName = "Tcpdump"
                         },
                         new
@@ -787,6 +926,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 34,
                             Category = "Network",
                             Description = "Network utility",
+                            RequiresDomainVerification = false,
                             ToolName = "Netcat"
                         },
                         new
@@ -794,6 +934,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 35,
                             Category = "Network",
                             Description = "Network relay",
+                            RequiresDomainVerification = false,
                             ToolName = "Socat"
                         },
                         new
@@ -801,6 +942,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 36,
                             Category = "Web",
                             Description = "SSL/TLS scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "SSLyze"
                         },
                         new
@@ -808,6 +950,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 37,
                             Category = "Web",
                             Description = "SSL/TLS tester",
+                            RequiresDomainVerification = false,
                             ToolName = "TestSSL"
                         },
                         new
@@ -815,6 +958,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 38,
                             Category = "Web",
                             Description = "Web technology identifier",
+                            RequiresDomainVerification = false,
                             ToolName = "WhatWeb"
                         },
                         new
@@ -822,6 +966,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 39,
                             Category = "Web",
                             Description = "WordPress vulnerability scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "WPScan"
                         },
                         new
@@ -829,6 +974,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 40,
                             Category = "Web",
                             Description = "XSS detection suite",
+                            RequiresDomainVerification = false,
                             ToolName = "XSStrike"
                         },
                         new
@@ -836,6 +982,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 41,
                             Category = "Web",
                             Description = "Command injection tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Commix"
                         },
                         new
@@ -843,6 +990,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 42,
                             Category = "Web",
                             Description = "XXE injection tool",
+                            RequiresDomainVerification = false,
                             ToolName = "XXEinjector"
                         },
                         new
@@ -850,6 +998,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 43,
                             Category = "Web",
                             Description = "JSON Web Token toolkit",
+                            RequiresDomainVerification = false,
                             ToolName = "JWT Tool"
                         },
                         new
@@ -857,6 +1006,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 44,
                             Category = "Code Analysis",
                             Description = "Git secrets scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "GitLeaks"
                         },
                         new
@@ -864,6 +1014,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 45,
                             Category = "Code Analysis",
                             Description = "Git credential scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "TruffleHog"
                         },
                         new
@@ -871,6 +1022,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 46,
                             Category = "Code Analysis",
                             Description = "Python security linter",
+                            RequiresDomainVerification = false,
                             ToolName = "Bandit"
                         },
                         new
@@ -878,6 +1030,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 47,
                             Category = "Code Analysis",
                             Description = "Static analysis tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Semgrep"
                         },
                         new
@@ -885,6 +1038,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 48,
                             Category = "Code Analysis",
                             Description = "Code quality and security",
+                            RequiresDomainVerification = false,
                             ToolName = "SonarQube"
                         },
                         new
@@ -892,6 +1046,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 49,
                             Category = "Code Analysis",
                             Description = "JavaScript dependency checker",
+                            RequiresDomainVerification = false,
                             ToolName = "Retire.js"
                         },
                         new
@@ -899,6 +1054,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 50,
                             Category = "Code Analysis",
                             Description = "Vulnerability scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Snyk"
                         },
                         new
@@ -906,6 +1062,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 51,
                             Category = "Container",
                             Description = "Docker security checker",
+                            RequiresDomainVerification = false,
                             ToolName = "Docker Bench"
                         },
                         new
@@ -913,6 +1070,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 52,
                             Category = "Container",
                             Description = "Kubernetes security checker",
+                            RequiresDomainVerification = false,
                             ToolName = "Kube-bench"
                         },
                         new
@@ -920,6 +1078,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 53,
                             Category = "Container",
                             Description = "Kubernetes penetration tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Kube-hunter"
                         },
                         new
@@ -927,6 +1086,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 54,
                             Category = "Container",
                             Description = "Container scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Trivy"
                         },
                         new
@@ -934,6 +1094,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 55,
                             Category = "Container",
                             Description = "Container vulnerability scanner",
+                            RequiresDomainVerification = false,
                             ToolName = "Clair"
                         },
                         new
@@ -941,6 +1102,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 56,
                             Category = "System",
                             Description = "Security auditing tool",
+                            RequiresDomainVerification = false,
                             ToolName = "Lynis"
                         },
                         new
@@ -948,6 +1110,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 57,
                             Category = "System",
                             Description = "Rootkit detector",
+                            RequiresDomainVerification = false,
                             ToolName = "Chkrootkit"
                         },
                         new
@@ -955,6 +1118,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 58,
                             Category = "System",
                             Description = "Rootkit hunter",
+                            RequiresDomainVerification = false,
                             ToolName = "Rkhunter"
                         },
                         new
@@ -962,6 +1126,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 59,
                             Category = "System",
                             Description = "Intrusion prevention",
+                            RequiresDomainVerification = false,
                             ToolName = "Fail2ban"
                         },
                         new
@@ -969,6 +1134,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 60,
                             Category = "System",
                             Description = "Intrusion detection",
+                            RequiresDomainVerification = false,
                             ToolName = "Snort"
                         },
                         new
@@ -976,6 +1142,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 61,
                             Category = "System",
                             Description = "Network security monitoring",
+                            RequiresDomainVerification = false,
                             ToolName = "Suricata"
                         },
                         new
@@ -983,6 +1150,7 @@ namespace PentestHub.API.Migrations
                             ToolId = 62,
                             Category = "System",
                             Description = "Network analysis framework",
+                            RequiresDomainVerification = false,
                             ToolName = "Zeek"
                         });
                 });
@@ -1080,6 +1248,9 @@ namespace PentestHub.API.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<int>("Streak")
                         .HasColumnType("int");
 
@@ -1140,6 +1311,25 @@ namespace PentestHub.API.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.LabInstance", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lab");
 
                     b.Navigation("User");
                 });

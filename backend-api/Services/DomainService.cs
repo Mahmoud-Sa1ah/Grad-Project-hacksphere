@@ -68,6 +68,14 @@ public class DomainService : IDomainService
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<DomainVerification>> GetAllVerificationsAsync()
+    {
+        return await _context.DomainVerifications
+            .Include(v => v.User)
+            .OrderByDescending(v => v.CreatedAt)
+            .ToListAsync();
+    }
+
     public async Task<DomainVerification?> GetVerificationByIdAsync(int id)
     {
          return await _context.DomainVerifications
@@ -92,9 +100,22 @@ public class DomainService : IDomainService
     {
         if (string.IsNullOrWhiteSpace(domain)) return false;
 
+        // Clean the input domain (remove protocol and port)
+        var cleanedDomain = domain.ToLower().Trim();
+        if (cleanedDomain.Contains("://"))
+        {
+            try { cleanedDomain = new Uri(cleanedDomain).Host; } catch { }
+        }
+        
+        // Remove port if present (e.g., example.com:8080 -> example.com)
+        if (cleanedDomain.Contains(":"))
+        {
+            cleanedDomain = cleanedDomain.Split(':')[0];
+        }
+
         return await _context.DomainVerifications
             .AnyAsync(v => v.UserId == userId 
-                           && v.DomainName == domain.ToLower().Trim() 
+                           && v.DomainName == cleanedDomain 
                            && v.Status == VerificationStatus.Verified);
     }
 }
