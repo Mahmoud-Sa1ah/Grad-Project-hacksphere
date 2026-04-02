@@ -36,8 +36,9 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     @for (user of leaderboard; track user.userId; let index = $index) {
-                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors"
-                        [ngClass]="{'bg-yellow-50/30 dark:bg-yellow-900/10': index < 3}">
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors cursor-pointer"
+                        [ngClass]="{'bg-yellow-50/30 dark:bg-yellow-900/10': index < 3}"
+                        (click)="openMiniProfile(user.name)">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center">
                                 @if (index === 0) { <ng-icon name="lucideTrophy" size="20"
@@ -107,3 +108,8 @@
     </div>
     }
 </div>
+
+@if (selectedUsername) {
+<app-user-mini-profile-card [username]="selectedUsername" (close)="closeMiniProfile()">
+</app-user-mini-profile-card>
+}

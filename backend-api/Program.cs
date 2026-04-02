@@ -7,11 +7,17 @@ using PentestHub.API.Hubs;
 using PentestHub.API.Data.Models;
 using PentestHub.API.Services;
 using PentestHub.API.Repositories;
+using PentestHub.API.Middleware;
+using PentestHub.API.Workers;
 using System.Text;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Http.Features;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Load .env file
+DotNetEnv.Env.Load();
+builder.Configuration.AddEnvironmentVariables();
 
 // Add services to the container
 builder.Services.AddControllers();
@@ -50,15 +56,31 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Database
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-    ?? "Server=localhost;Database=PentestHub;User=root;Password=;Port=3306;";
+var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Server=localhost;Database=PentestHub;User=root;Password=root;Port=3000;";
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 // JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "YourSuperSecretKeyForJWTTokenGenerationThatIsAtLeast32Characters";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "PentestHub";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "PentestHubUsers";
+var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? builder.Configuration["Jwt:Key"];
+if (string.IsNullOrEmpty(jwtKey) || jwtKey.Length < 32)
+{
+    // In development, use a default key. In production, this MUST be set via environment/config.
+    if (builder.Environment.IsDevelopment())
+    {
+        jwtKey = "DevOnlyFallbackKey_DoNotUseInProduction_AtLeast32Chars!!";
+        Console.WriteLine("WARNING: Using development fallback JWT key. Set Jwt:Key in production!");
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "FATAL: JWT signing key is not configured or is too short (min 32 chars). " +
+            "Set 'Jwt:Key' in appsettings.json or environment variables.");
+    }
+}
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? builder.Configuration["Jwt:Issuer"] ?? "PentestHub";
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? builder.Configuration["Jwt:Audience"] ?? "PentestHubUsers";
 
 builder.Services.AddAuthentication(options =>
 {
@@ -123,6 +145,7 @@ builder.Services.AddScoped<ILabRepository, LabRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IToolService, ToolService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddScoped<ILabService, LabService>();
 builder.Services.AddScoped<IReportService, ReportService>();
@@ -131,9 +154,20 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ILauncherService, LauncherService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<IDomainService, DomainService>();
+builder.Services.AddScoped<IScopeValidationService, ScopeValidationService>();
+
+// Monetization & Control Services
+builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+builder.Services.AddScoped<IUsageTrackingService, UsageTrackingService>();
+builder.Services.AddScoped<IRateLimitService, RateLimitService>();
+builder.Services.AddScoped<IMonitoringService, MonitoringService>();
+builder.Services.AddScoped<IAbuseDetectionService, AbuseDetectionService>();
 
 // AutoMapper (optional - can be added later if needed)
 // builder.Services.AddAutoMapper(typeof(Program));
+
+// Background Workers
+builder.Services.AddHostedService<LabExpirationWorker>();
 
 var app = builder.Build();
 
@@ -152,6 +186,10 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// AI Monetization Middleware (runs before controllers, after auth)
+app.UseMiddleware<AIRateLimitMiddleware>();
+app.UseMiddleware<AIUsageLimitMiddleware>();
 
 app.MapControllers();
 app.MapHub<LauncherHub>("/hubs/launcher");
@@ -214,7 +252,37 @@ try
         "ALTER TABLE Tools ADD COLUMN DockerImage VARCHAR(100) NULL;",
         "ALTER TABLE Labs ADD COLUMN DockerImage VARCHAR(100) NULL;",
         "ALTER TABLE Labs ADD COLUMN ContainerPort INT NULL;",
-        "CREATE TABLE IF NOT EXISTS LabInstances (InstanceId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, LabId INT NOT NULL, ContainerId VARCHAR(100), AssignedPort INT NOT NULL, Status VARCHAR(20) NOT NULL, StartedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE, FOREIGN KEY (LabId) REFERENCES Labs(LabId) ON DELETE CASCADE);"
+        "CREATE TABLE IF NOT EXISTS LabInstances (InstanceId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, LabId INT NOT NULL, ContainerId VARCHAR(100), AssignedPort INT NOT NULL, Status VARCHAR(20) NOT NULL, StartedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE, FOREIGN KEY (LabId) REFERENCES Labs(LabId) ON DELETE CASCADE);",
+        // Monetization tables
+        "CREATE TABLE IF NOT EXISTS SubscriptionPlans (PlanId INT AUTO_INCREMENT PRIMARY KEY, Name VARCHAR(50) NOT NULL, DailyRequestLimit INT NOT NULL DEFAULT 10, MonthlyRequestLimit INT NOT NULL DEFAULT 100, RequestsPerMinute INT NOT NULL DEFAULT 2, RequestsPerHour INT NOT NULL DEFAULT 20, MonthlyTokenBudget BIGINT NOT NULL DEFAULT 50000, PriceMonthly DECIMAL(10,2) NOT NULL DEFAULT 0, Description VARCHAR(500), FeaturesJson TEXT, IsActive BOOLEAN NOT NULL DEFAULT TRUE, CreatedAt DATETIME(6) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS UserSubscriptions (SubscriptionId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, PlanId INT NOT NULL DEFAULT 1, StartDate DATETIME(6) NOT NULL, EndDate DATETIME(6) NULL, IsActive BOOLEAN NOT NULL DEFAULT TRUE, BillingCycleStart DATETIME(6) NOT NULL, PaymentStatus VARCHAR(50) NOT NULL DEFAULT 'Free', ExternalSubscriptionId VARCHAR(255) NULL, CreatedAt DATETIME(6) NOT NULL, UpdatedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE, FOREIGN KEY (PlanId) REFERENCES SubscriptionPlans(PlanId)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS AIUsageLogs (LogId BIGINT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, RequestType INT NOT NULL DEFAULT 0, InputTokens INT NOT NULL DEFAULT 0, OutputTokens INT NOT NULL DEFAULT 0, TotalTokens INT NOT NULL DEFAULT 0, EstimatedCostUsd DECIMAL(12,8) NOT NULL DEFAULT 0, RequestedAt DATETIME(6) NOT NULL, DurationMs BIGINT NOT NULL DEFAULT 0, IsSuccess BOOLEAN NOT NULL DEFAULT TRUE, BlockReason VARCHAR(100) NULL, ErrorMessage VARCHAR(500) NULL, IpAddress VARCHAR(45) NULL, InputSizeBytes INT NOT NULL DEFAULT 0, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS AIUsageSummaries (SummaryId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, Date DATE NOT NULL, PeriodType INT NOT NULL DEFAULT 0, TotalRequests INT NOT NULL DEFAULT 0, TotalTokens BIGINT NOT NULL DEFAULT 0, TotalCostUsd DECIMAL(12,6) NOT NULL DEFAULT 0, SuccessfulRequests INT NOT NULL DEFAULT 0, BlockedRequests INT NOT NULL DEFAULT 0, LastUpdatedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS AIRateLimits (RateLimitId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, WindowType INT NOT NULL DEFAULT 0, WindowStart DATETIME(6) NOT NULL, RequestCount INT NOT NULL DEFAULT 0, LastRequestAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS AbuseFlags (FlagId INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, Reason VARCHAR(500) NOT NULL, Severity INT NOT NULL DEFAULT 0, FlaggedAt DATETIME(6) NOT NULL, IsResolved BOOLEAN NOT NULL DEFAULT FALSE, ResolvedAt DATETIME(6) NULL, ResolvedByAdminId INT NULL, Notes VARCHAR(1000) NULL, TriggerMetadata TEXT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        // Performance indexes for monetization tables
+        "CREATE INDEX IF NOT EXISTS idx_aiusagelog_user_time ON AIUsageLogs (UserId, RequestedAt);",
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_aiusagesummary_user_period_date ON AIUsageSummaries (UserId, PeriodType, Date);",
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_airatelimit_user_window ON AIRateLimits (UserId, WindowType);",
+        // Security Architecture tables
+        "CREATE TABLE IF NOT EXISTS ActiveLabInstances (Id INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, LabId INT NOT NULL, ContainerId VARCHAR(100) NOT NULL, DockerNetworkName VARCHAR(100) NULL, ContainerAlias VARCHAR(100) NULL, Domain VARCHAR(255) NOT NULL, Port INT NOT NULL, ExternalPort INT NOT NULL DEFAULT 0, Expiration DATETIME(6) NOT NULL, IsActive BOOLEAN NOT NULL DEFAULT TRUE, CreatedAt DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "ALTER TABLE ActiveLabInstances ADD COLUMN ExternalPort INT NOT NULL DEFAULT 0;",
+        "ALTER TABLE ActiveLabInstances ADD COLUMN DockerNetworkName VARCHAR(100) NULL;",
+        "ALTER TABLE ActiveLabInstances ADD COLUMN ContainerAlias VARCHAR(100) NULL;",
+        "CREATE TABLE IF NOT EXISTS AuditLogs (AuditId BIGINT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, ToolId INT NOT NULL, Target VARCHAR(255) NOT NULL, Mode VARCHAR(50) NOT NULL, ResolvedIP VARCHAR(45) NULL, ContainerId VARCHAR(100) NULL, DockerImageDigest VARCHAR(255) NULL, ToolVersion VARCHAR(100) NULL, ArgumentsProfile VARCHAR(500) NULL, Status VARCHAR(50) NOT NULL, Details VARCHAR(1000) NULL, Timestamp DATETIME(6) NOT NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "CREATE TABLE IF NOT EXISTS SystemSettings (Id INT AUTO_INCREMENT PRIMARY KEY, `Key` VARCHAR(100) NOT NULL, Value VARCHAR(500) NOT NULL, UpdatedAt DATETIME(6) NOT NULL, UNIQUE INDEX idx_systemsettings_key (`Key`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "ALTER TABLE ScanHistory ADD COLUMN ToolVersion VARCHAR(100) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN DockerImageDigest VARCHAR(255) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN ArgumentsProfile VARCHAR(500) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN ScanMode VARCHAR(50) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN ResolvedIP VARCHAR(45) NULL;",
+        "CREATE INDEX idx_auditlog_user_time ON AuditLogs (UserId, Timestamp);",
+        "CREATE INDEX idx_activelab_user_active ON ActiveLabInstances (UserId, IsActive);",
+        // Global Target Whitelist table
+        "CREATE TABLE IF NOT EXISTS GlobalTargetWhitelist (Id INT AUTO_INCREMENT PRIMARY KEY, Domain VARCHAR(255) NOT NULL, AddedByUserId INT NULL, Reason VARCHAR(500) NULL, IsActive BOOLEAN NOT NULL DEFAULT TRUE, CreatedAt DATETIME(6) NOT NULL, UNIQUE INDEX idx_gtw_domain (Domain), FOREIGN KEY (AddedByUserId) REFERENCES Users(UserId) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+        "ALTER TABLE Labs ADD COLUMN DurationMinutes INT NULL;",
+        // Policy Consent table
+        "CREATE TABLE IF NOT EXISTS PolicyConsents (Id INT AUTO_INCREMENT PRIMARY KEY, UserId INT NOT NULL, PolicyVersion VARCHAR(50) NOT NULL, AcceptedAt DATETIME(6) NOT NULL, IpAddress VARCHAR(50) NULL, UserAgent VARCHAR(500) NULL, FOREIGN KEY (UserId) REFERENCES Users(UserId) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
     };
 
     foreach (var sql in migrations)
@@ -222,12 +290,37 @@ try
         try { db.Database.ExecuteSqlRaw(sql); } catch { /* Ignore if exists or constraint fails */ }
     }
 
+    // Phase 2: Secure Lab Runtime Sync (Ensuring these always exist)
+    var secondaryMigrations = new[] {
+        "ALTER TABLE ActiveLabInstances ADD COLUMN IF NOT EXISTS DockerNetworkName VARCHAR(100) NULL;",
+        "ALTER TABLE Users ADD COLUMN IF NOT EXISTS IsFirstTimeUser TINYINT(1) DEFAULT 0;",
+        "ALTER TABLE Labs ADD COLUMN IF NOT EXISTS DurationMinutes INT NULL;",
+        "ALTER TABLE ActiveLabInstances ADD COLUMN IF NOT EXISTS ContainerAlias VARCHAR(100) NULL;",
+        "ALTER TABLE Labs ADD COLUMN IF NOT EXISTS DockerImage VARCHAR(255) NULL;",
+        "ALTER TABLE Labs ADD COLUMN IF NOT EXISTS ContainerPort INT NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN IF NOT EXISTS ToolVersion VARCHAR(100) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN IF NOT EXISTS DockerImageDigest VARCHAR(255) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN IF NOT EXISTS ArgumentsProfile VARCHAR(500) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN IF NOT EXISTS ScanMode VARCHAR(50) NULL;",
+        "ALTER TABLE ScanHistory ADD COLUMN IF NOT EXISTS ResolvedIP VARCHAR(45) NULL;"
+    };
+
+    foreach (var sql in secondaryMigrations)
+    {
+        // Try standard ALTER first, then with IF NOT EXISTS if supported, but stay safe with try/catch
+        try { db.Database.ExecuteSqlRaw(sql.Replace(" IF NOT EXISTS", "")); } catch { }
+    }
+
+
+
     // Update Lab points if they are still 0 (silent update for existing data)
-    try {
+    try
+    {
         db.Database.ExecuteSqlRaw("UPDATE Labs SET Points = 10 WHERE LabId IN (1, 3, 4);");
         db.Database.ExecuteSqlRaw("UPDATE Labs SET Points = 25 WHERE LabId IN (2, 7, 8, 9);");
         db.Database.ExecuteSqlRaw("UPDATE Labs SET Points = 50 WHERE LabId IN (5, 6, 10);");
-    } catch { /* Silent */ }
+    }
+    catch { /* Silent */ }
 
     try
     {
@@ -244,7 +337,7 @@ try
                 CreatedBy INT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ");
-        
+
         db.Database.ExecuteSqlRaw(@"
             CREATE TABLE IF NOT EXISTS Badges (
                 BadgeId INT AUTO_INCREMENT PRIMARY KEY,
@@ -265,6 +358,11 @@ try
                 CONSTRAINT FK_UserBadges_Badges_BadgeId FOREIGN KEY (BadgeId) REFERENCES Badges(BadgeId) ON DELETE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ");
+
+        // Explicitly clear any accidentally seeded or old banned tools
+        db.Database.ExecuteSqlRaw("DELETE FROM Tools;");
+        db.Tools.AddRange(ApplicationDbContext.GetInitialTools());
+        db.SaveChanges();
 
         // Seed Roles if empty
         if (!db.Roles.Any())
@@ -287,7 +385,63 @@ try
             );
             db.SaveChanges();
         }
-    } catch (Exception ex) { 
+
+        // Seed Subscription Plans if empty
+        if (!db.SubscriptionPlans.Any())
+        {
+            db.SubscriptionPlans.AddRange(
+                new PentestHub.API.Data.Models.SubscriptionPlan
+                {
+                    PlanId = 1,
+                    Name = "Free",
+                    DailyRequestLimit = 30,
+                    MonthlyRequestLimit = 900,
+                    RequestsPerMinute = 2,
+                    RequestsPerHour = 50,
+                    MonthlyTokenBudget = 150_000,
+                    PriceMonthly = 0m,
+                    Description = "Get started with AI-powered security analysis.",
+                    FeaturesJson = "[\"30 AI requests/day\",\"900 requests/month\",\"150K token budget\",\"Basic chat & scan analysis\"]",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new PentestHub.API.Data.Models.SubscriptionPlan
+                {
+                    PlanId = 2,
+                    Name = "Pro HackSphere",
+                    DailyRequestLimit = 100,
+                    MonthlyRequestLimit = 3_000,
+                    RequestsPerMinute = 15,
+                    RequestsPerHour = 300,
+                    MonthlyTokenBudget = 5_000_000,
+                    PriceMonthly = 29m,
+                    Description = "Full access for security professionals.",
+                    FeaturesJson = "[\"100 AI requests/day\",\"2,000 requests/month\",\"2M token budget\",\"Priority processing\",\"PDF AI reports\"]",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                },
+                new PentestHub.API.Data.Models.SubscriptionPlan
+                {
+                    PlanId = 3,
+                    Name = "Super HackSphere",
+                    DailyRequestLimit = 500,
+                    MonthlyRequestLimit = 15_000,
+                    RequestsPerMinute = 100,
+                    RequestsPerHour = 5_000,
+                    MonthlyTokenBudget = -1,
+                    PriceMonthly = 199m,
+                    Description = "Unlimited AI for teams and organizations.",
+                    FeaturesJson = "[\"500 daily requests\",\"15,000 monthly requests\",\"Unlimited token budget\",\"100 req/min rate limit\",\"Dedicated support\"]",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                }
+            );
+            db.SaveChanges();
+            Console.WriteLine("Subscription plans seeded successfully.");
+        }
+    }
+    catch (Exception ex)
+    {
         Console.WriteLine($"Warning: Table creation or seeding failed: {ex.Message}");
     }
 }

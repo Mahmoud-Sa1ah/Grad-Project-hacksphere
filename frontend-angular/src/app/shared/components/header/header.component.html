@@ -1,5 +1,5 @@
 <header
-    class="bg-white/90 dark:bg-space-light/80 backdrop-blur-md border-b border-sky-100 dark:border-space-secondary/30 sticky top-0 z-50 transition-colors duration-300">
+    class="glass-panel border-b border-gray-200/50 dark:border-white/5 sticky top-0 z-50 transition-colors duration-300">
     <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <div class="flex items-center">
             <h1 class="text-2xl font-display font-bold bg-gradient-to-r from-sky-600 to-blue-700 dark:from-sky-blue dark:via-blue-400 dark:to-electric-purple bg-clip-text text-transparent hover:opacity-80 transition-opacity cursor-pointer tracking-wide drop-shadow-sm dark:drop-shadow-lg"
@@ -147,6 +147,21 @@
                                 class="text-gray-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors"
                                 strokeWidth="1.5"></ng-icon>
                             <span class="font-medium text-sm">Manage Account</span>
+                        </button>
+
+                        <!-- Premium / Plans -->
+                        <button (click)="navigate('/plans')"
+                            class="w-full flex items-center justify-between px-3 py-2 text-left rounded-lg transition-all duration-200 group bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-yellow-900/20 dark:to-amber-900/10 hover:from-amber-100 hover:to-yellow-100 dark:hover:from-yellow-900/30 dark:hover:to-amber-900/20 border border-amber-200/60 dark:border-amber-700/30">
+                            <div class="flex items-center space-x-3">
+                                <ng-icon name="lucideCrown" size="18"
+                                    class="text-amber-500 dark:text-amber-400 drop-shadow-sm"
+                                    strokeWidth="1.5"></ng-icon>
+                                <span class="font-semibold text-sm text-amber-700 dark:text-amber-300">Premium</span>
+                            </div>
+                            <span
+                                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-sm animate-pulse">
+                                Upgrade
+                            </span>
                         </button>
 
                         <div

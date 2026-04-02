@@ -110,7 +110,7 @@ export class RegisterComponent implements OnInit {
     const roleId = this.userType === 'learner' ? 2 : 3;
 
     this.authService.register({ name: this.name, email: this.email, password: this.password, roleId }).subscribe({
-      next: (response) => {
+      next: () => {
         this.toastr.success('Registration successful!');
         this.router.navigate(['/dashboard']);
         this.loading = false;

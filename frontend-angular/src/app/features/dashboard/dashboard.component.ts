@@ -20,8 +20,8 @@ import {
   lucideRadio
 } from '@ng-icons/lucide';
 import { ToastrService } from 'ngx-toastr';
-
 import { RouterLink } from '@angular/router';
+import { AIService, UsageStatsDto } from '../ai-assistant/ai.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -47,6 +47,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   data: DashboardData | null = null;
   loading = true;
   timeFilter = '7d';
+  Math = Math; // expose to template
+
+  // AI Usage
+  usageStats: UsageStatsDto | null = null;
+  usageLoading = true;
 
   // Chart Data
   systemHealthChartData: any[] = [];
@@ -61,12 +66,42 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private dashboardService: DashboardService,
     private signalRService: SignalRService,
     private toolService: ToolService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private aiService: AIService
   ) { }
 
   ngOnInit() {
     this.loadDashboard();
+    this.loadUsage();
     this.setupSignalR();
+  }
+
+  loadUsage() {
+    this.usageLoading = true;
+    this.aiService.getUsageStats().subscribe({
+      next: (stats) => { this.usageStats = stats; this.usageLoading = false; },
+      error: () => { this.usageLoading = false; }
+    });
+  }
+
+  get dailyRemaining(): number {
+    if (!this.usageStats || this.usageStats.dailyLimit <= 0) return -1; // unlimited
+    return Math.max(0, this.usageStats.dailyLimit - this.usageStats.dailyRequests);
+  }
+
+  get monthlyRemaining(): number {
+    if (!this.usageStats || this.usageStats.monthlyLimit <= 0) return -1;
+    return Math.max(0, this.usageStats.monthlyLimit - this.usageStats.monthlyRequests);
+  }
+
+  get isNearLimit(): boolean {
+    if (!this.usageStats) return false;
+    return this.usageStats.dailyUsagePercent >= 80 || this.usageStats.monthlyUsagePercent >= 80;
+  }
+
+  get isLimitExceeded(): boolean {
+    if (!this.usageStats) return false;
+    return this.usageStats.isDailyLimitExceeded || this.usageStats.isMonthlyLimitExceeded;
   }
 
   ngOnDestroy() {

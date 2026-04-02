@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { KnowledgeService, Article } from '../knowledge.service';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideBookOpen, lucideTag, lucideClock, lucideSearch, lucideChevronRight } from '@ng-icons/lucide';
+import { lucideBookOpen, lucideTag, lucideClock, lucideSearch, lucideChevronRight, lucideFilter } from '@ng-icons/lucide';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 
@@ -13,7 +13,7 @@ import { ToastrService } from 'ngx-toastr';
     imports: [CommonModule, NgIconComponent, FormsModule, RouterLink],
     templateUrl: './kb-list.component.html',
     styleUrl: './kb-list.component.css',
-    viewProviders: [provideIcons({ lucideBookOpen, lucideTag, lucideClock, lucideSearch, lucideChevronRight })]
+    viewProviders: [provideIcons({ lucideBookOpen, lucideTag, lucideClock, lucideSearch, lucideChevronRight, lucideFilter })]
 })
 export class KbListComponent implements OnInit {
     articles: Article[] = [];
@@ -66,10 +66,72 @@ export class KbListComponent implements OnInit {
         this.filterArticles();
     }
 
+    getPreviewText(article: Article): string {
+        if (article.contentBlocksJson && article.contentBlocksJson !== '[]') {
+            try {
+                const json = JSON.parse(article.contentBlocksJson);
+                let text = '';
+                const extract = (node: any) => {
+                    if (node && node.type === 'text' && node.text) {
+                        text += node.text;
+                    } else if (node && Array.isArray(node.content)) {
+                        for (const child of node.content) {
+                            extract(child);
+                            if (text.trim().length > 0 && (child.type === 'paragraph' || child.type === 'heading')) {
+                                return;
+                            }
+                        }
+                    } else if (node && typeof node === 'object') {
+                        for (const key in node) {
+                            if (node[key] && typeof node[key] === 'object') {
+                                extract(node[key]);
+                            }
+                        }
+                    }
+                };
+                extract(json);
+                if (text.trim()) return text.trim();
+            } catch (e) { }
+        }
+        return this.stripHtml(article.content);
+    }
+
     stripHtml(html: string): string {
         if (!html) return '';
         const tmp = document.createElement('div');
         tmp.innerHTML = html;
         return tmp.textContent || tmp.innerText || '';
+    }
+
+    getThumbnail(article: Article): string | null {
+        if (article.thumbnailUrl) return article.thumbnailUrl;
+
+        if (article.contentBlocksJson && article.contentBlocksJson !== '[]') {
+            try {
+                const json = JSON.parse(article.contentBlocksJson);
+                let src: string | null = null;
+                const findImage = (node: any) => {
+                    if (src) return;
+                    if (node && node.attrs && typeof node.attrs.src === 'string') {
+                        src = node.attrs.src;
+                        return;
+                    }
+                    if (node && typeof node === 'object') {
+                        for (const key in node) {
+                            if (node[key] && typeof node[key] === 'object') {
+                                findImage(node[key]);
+                                if (src) return;
+                            }
+                        }
+                    }
+                };
+                findImage(json);
+                if (src) return src;
+            } catch (e) { }
+        }
+
+        if (!article.content) return null;
+        const imgMatch = article.content.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
+        return imgMatch ? imgMatch[1] : null;
     }
 }

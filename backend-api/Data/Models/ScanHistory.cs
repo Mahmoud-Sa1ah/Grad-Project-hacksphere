@@ -15,9 +15,16 @@ public class ScanHistory
 
     public User? User { get; set; }
     public Tool? Tool { get; set; }
-    
+
     public ScanStatus Status { get; set; } = ScanStatus.Pending;
     public string? ContainerId { get; set; }
+
+    // Immutable Execution Snapshot
+    public string? ToolVersion { get; set; }
+    public string? DockerImageDigest { get; set; }
+    public string? ArgumentsProfile { get; set; }
+    public string? ScanMode { get; set; } // Safe, Verified
+    public string? ResolvedIP { get; set; }
 }
 
 public enum ScanStatus

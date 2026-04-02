@@ -53,11 +53,29 @@ public class DomainController : ControllerBase
     public async Task<IActionResult> CheckDomainStatus([FromQuery] string domain)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
+
         if (string.IsNullOrWhiteSpace(domain))
             return BadRequest(new { message = "Domain name is required." });
 
         var isVerified = await _domainService.IsDomainVerifiedAsync(userId, domain);
         return Ok(new { domain, isVerified });
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteDomain(int id)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out int userId) || userId <= 0)
+        {
+            return Unauthorized();
+        }
+
+        var deleted = await _domainService.DeleteDomainAsync(id, userId);
+        if (!deleted)
+        {
+            return NotFound(new { message = "Domain not found or you don't have permission to delete it." });
+        }
+
+        return Ok(new { message = "Domain deleted successfully." });
     }
 }

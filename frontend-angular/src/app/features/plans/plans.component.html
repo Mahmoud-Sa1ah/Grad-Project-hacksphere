@@ -1,0 +1,94 @@
+<div class="plans-page">
+    <div class="plans-header">
+        <h1 class="plans-title">Subscription Plans</h1>
+        <p class="plans-subtitle">Choose the plan that fits your security workflow.</p>
+    </div>
+
+    <!-- Current Usage Summary -->
+    <div class="current-usage" *ngIf="usage">
+        <span class="usage-chip">
+            Current: <strong>{{ usage.planName }}</strong> •
+            {{ usage.dailyRequests }}/{{ usage.dailyLimit === -1 ? '∞' : usage.dailyLimit }} today •
+            ${{ usage.costThisMonth.toFixed(4) }} this month
+        </span>
+    </div>
+
+    <!-- Loading -->
+    <div class="plans-grid skeleton-grid" *ngIf="loading">
+        <div class="plan-card skeleton" *ngFor="let _ of [1,2,3]"></div>
+    </div>
+
+    <!-- Plans Grid -->
+    <div class="plans-grid" *ngIf="!loading">
+        <div class="plan-card" *ngFor="let plan of plans" [class.current]="plan.isCurrentPlan"
+            [class.popular]="plan.name === 'Pro HackSphere'">
+
+            <div class="popular-badge" *ngIf="plan.name === 'Pro HackSphere'">Most Popular</div>
+
+            <div class="plan-name">{{ plan.name }}</div>
+            <div class="plan-price-display">
+                <span class="price-amount" *ngIf="plan.priceMonthly > 0">${{ plan.priceMonthly }}</span>
+                <span class="price-amount free" *ngIf="plan.priceMonthly === 0">Free</span>
+                <span class="price-period" *ngIf="plan.priceMonthly > 0">/month</span>
+            </div>
+            <div class="plan-description">{{ plan.description }}</div>
+
+            <ul class="plan-features">
+                <li *ngFor="let feat of plan.features">
+                    <span class="feat-check">✓</span> {{ feat }}
+                </li>
+            </ul>
+
+            <div class="plan-limits">
+                <div class="limit-item">
+                    <span class="limit-label">Per minute</span>
+                    <span class="limit-val">{{ plan.requestsPerMinute }} req</span>
+                </div>
+                <div class="limit-item">
+                    <span class="limit-label">Per hour</span>
+                    <span class="limit-val">{{ plan.requestsPerHour }} req</span>
+                </div>
+            </div>
+
+            <button class="plan-btn" [class.current-btn]="plan.isCurrentPlan" [class.upgrade-btn]="!plan.isCurrentPlan"
+                [disabled]="plan.isCurrentPlan || upgrading" (click)="selectPlan(plan)">
+                <span *ngIf="plan.isCurrentPlan">✓ Current Plan</span>
+                <span *ngIf="!plan.isCurrentPlan && !upgrading">
+                    {{ plan.priceMonthly > 0 ? '💳 Pay & Upgrade to' : 'Switch to' }} {{ plan.name }}
+                    <span *ngIf="plan.priceMonthly > 0"> →</span>
+                </span>
+                <span *ngIf="upgrading && selectedPlanId === plan.planId">Processing…</span>
+                <span *ngIf="upgrading && selectedPlanId !== plan.planId">
+                    {{ plan.priceMonthly > 0 ? '💳 Pay & Upgrade to' : 'Switch to' }} {{ plan.name }}
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Success / Error Toast -->
+    <div class="toast success" *ngIf="successMsg">{{ successMsg }}</div>
+    <div class="toast error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <!-- FAQ -->
+    <div class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+            <strong>What counts as a request?</strong>
+            <p>Each chat message, scan analysis, or lab feedback call counts as one request.</p>
+        </div>
+        <div class="faq-item">
+            <strong>When do limits reset?</strong>
+            <p>Daily limits reset at midnight UTC. Monthly limits reset on your billing cycle date.</p>
+        </div>
+        <div class="faq-item">
+            <strong>What are tokens?</strong>
+            <p>Tokens represent the HachSphere AI API usage. Roughly 1 token ≈ 4 characters of text.</p>
+        </div>
+        <div class="faq-item">
+            <strong>Super HackSphere limits (-1)?</strong>
+            <p>Super HackSphere plans have unlimited daily/monthly requests and token budget, subject only to rate
+                limits
+                (req/min).</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,240 @@
+.usage-widget {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    color: #c9d1d9;
+}
+
+.plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.plan-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.plan-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.plan-free {
+    background: rgba(100, 210, 255, 0.15);
+    color: #64d2ff;
+}
+
+.plan-enterprise,
+.plan-super-hacksphere,
+.plan-super {
+    background: rgba(255, 184, 0, 0.2);
+    color: #ffb800;
+}
+
+.plan-pro,
+.plan-pro-hacksphere {
+    background: rgba(138, 43, 226, 0.25);
+    color: #bf7fff;
+}
+
+.plan-price {
+    color: #8b949e;
+    font-size: 12px;
+}
+
+.plan-price.free {
+    color: #3fb950;
+}
+
+.upgrade-btn {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+
+.upgrade-btn:hover {
+    opacity: 0.85;
+}
+
+.limit-warning {
+    background: rgba(230, 162, 60, 0.12);
+    border: 1px solid rgba(230, 162, 60, 0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    color: #e6a23c;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.limit-warning a {
+    color: #bf7fff;
+    text-decoration: underline;
+}
+
+.usage-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.usage-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #8b949e;
+}
+
+.usage-count {
+    font-weight: 600;
+    color: #c9d1d9;
+}
+
+.progress-track {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    min-width: 2px;
+}
+
+.progress-fill.warning {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.progress-fill.danger {
+    background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+.cost-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.cost-label {
+    color: #8b949e;
+}
+
+.cost-value {
+    color: #3fb950;
+    font-weight: 600;
+}
+
+.rate-limits {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #6e7681;
+}
+
+/* Skeleton loading */
+.usage-widget.loading {
+    min-height: 120px;
+}
+
+.skeleton-line,
+.skeleton-bar {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.skeleton-line {
+    height: 14px;
+    width: 60%;
+}
+
+.skeleton-line.short {
+    width: 40%;
+}
+
+.skeleton-bar {
+    height: 6px;
+    width: 100%;
+    border-radius: 3px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* ── Error state ── */
+.usage-widget-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    color: #ef4444;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.retry-btn {
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1.5px solid #ef4444;
+    background: transparent;
+    color: #ef4444;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.retry-btn:hover {
+    background: rgba(239, 68, 68, 0.08);
+}
+
+/* Usage widget light-mode background fix */
+.usage-widget {
+    font-size: 13px;
+    color: #374151;
+}
+
+:host-context(.dark) .usage-widget {
+    color: #c9d1d9;
+}
+
+.usage-widget-loading {
+    padding: 8px 0;
+}

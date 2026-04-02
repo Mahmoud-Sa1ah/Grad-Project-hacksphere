@@ -61,16 +61,13 @@ export class SidebarComponent {
   collapsed = signal(false);
 
   securityTools: SecurityTool[] = [
-    { label: 'Web Security', category: 'Web', count: 10, icon: 'lucideShield' },
-    { label: 'Network Security', category: 'Network', count: 8, icon: 'lucideCode' },
-    { label: 'Reconnaissance', category: 'Reconnaissance', count: 6, icon: 'lucideSearch' },
-    { label: 'Exploitation', category: 'Exploitation', count: 3, icon: 'lucideZap' },
-    { label: 'Password Cracking', category: 'Password', count: 3, icon: 'lucideLock' },
-    { label: 'Vulnerability Assessment', category: 'Vulnerability', count: 3, icon: 'lucideFileSearch' },
-    { label: 'Post-Exploitation', category: 'Post-Exploitation', count: 5, icon: 'lucideKey' },
-    { label: 'Code Analysis', category: 'Code Analysis', count: 7, icon: 'lucideCode' },
-    { label: 'Container Security', category: 'Container', count: 5, icon: 'lucideShield' },
-    { label: 'System Security', category: 'System', count: 6, icon: 'lucideShield' },
+    { label: 'Web Security', category: 'Web Security', count: 6, icon: 'lucideShield' },
+    { label: 'Network', category: 'Network', count: 3, icon: 'lucideCode' },
+    { label: 'Reconnaissance', category: 'Reconnaissance', count: 3, icon: 'lucideSearch' },
+    { label: 'Auth & Crypto', category: 'Auth & Crypto', count: 3, icon: 'lucideLock' },
+    { label: 'File Analysis', category: 'File Analysis', count: 5, icon: 'lucideFileSearch' },
+    { label: 'API Security', category: 'API Security', count: 2, icon: 'lucideCode' },
+    { label: 'DevSecOps', category: 'DevSecOps', count: 1, icon: 'lucideShield' }
   ];
 
   resources: Resource[] = [

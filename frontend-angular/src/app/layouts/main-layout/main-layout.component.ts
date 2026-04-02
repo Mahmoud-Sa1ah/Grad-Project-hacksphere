@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideX, lucideBell, lucideBookOpen, lucidePlus } from '@ng-icons/lucide';
 import { RichTextEditorComponent } from '../../shared/components/rich-text-editor/rich-text-editor.component';
+import { KbEditorComponent } from '../../shared/components/kb-editor/kb-editor.component';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -24,7 +25,8 @@ import { ToastrService } from 'ngx-toastr';
     CommonModule,
     FormsModule,
     NgIconComponent,
-    RichTextEditorComponent
+    RichTextEditorComponent,
+    KbEditorComponent
   ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css',
@@ -42,12 +44,20 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   editingArticle: KnowledgeArticle | null = null;
   showKnowledgeDialog = false;
-  knowledgeForm = {
+  knowledgeForm: any = {
     title: '',
     category: 'General',
     content: '',
+    contentBlocksJson: '[]',
     tags: '',
-    isPublished: true
+    isPublished: true,
+    difficulty: '',
+    estimatedReadTimeMinutes: 0,
+    isFeatured: false,
+    metaTitle: '',
+    metaDescription: '',
+    thumbnailUrl: '',
+    hasManualThumbnail: false
   };
 
   constructor(
@@ -95,11 +105,23 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
             title: article.title,
             category: article.category,
             content: article.content,
+            contentBlocksJson: article.contentBlocksJson || '[]',
             tags: article.tags,
-            isPublished: article.isPublished
+            isPublished: article.isPublished,
+            difficulty: article.difficulty || '',
+            estimatedReadTimeMinutes: article.estimatedReadTimeMinutes || 0,
+            isFeatured: article.isFeatured || false,
+            metaTitle: article.metaTitle || '',
+            metaDescription: article.metaDescription || '',
+            thumbnailUrl: article.thumbnailUrl || '',
+            hasManualThumbnail: article.hasManualThumbnail || false
           };
         } else {
-          this.knowledgeForm = { title: '', category: 'General', content: '', tags: '', isPublished: true };
+          this.knowledgeForm = {
+            title: '', category: 'General', content: '', contentBlocksJson: '[]',
+            tags: '', isPublished: true, difficulty: '', estimatedReadTimeMinutes: 0,
+            isFeatured: false, metaTitle: '', metaDescription: '', thumbnailUrl: '', hasManualThumbnail: false
+          };
         }
       })
     );
@@ -141,9 +163,14 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   handleSaveKnowledge() {
-    if (!this.knowledgeForm.title.trim() || !this.knowledgeForm.content.trim()) {
+    if (!this.knowledgeForm.title.trim() || !this.knowledgeForm.contentBlocksJson?.trim()) {
       this.toastr.warning('Please fill in all required fields');
       return;
+    }
+
+    // Set fallback content for legacy viewers if needed
+    if (!this.knowledgeForm.content) {
+      this.knowledgeForm.content = 'Managed by Block Editor';
     }
 
     const obs = this.editingArticle
@@ -154,7 +181,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       next: () => {
         this.toastr.success(`Article ${this.editingArticle ? 'updated' : 'created'} successfully`);
         this.closeKnowledgeDialog();
-        // Trigger a refresh if needed (could use another subject)
+        this.adminService.triggerArticleRefresh();
       },
       error: (err) => this.toastr.error(err.error?.message || 'Failed to save article')
     });

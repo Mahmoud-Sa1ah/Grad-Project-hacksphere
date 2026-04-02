@@ -1,0 +1,82 @@
+::ng-deep .prose pre {
+    position: relative;
+    padding: 3rem 1.5rem 1.5rem 1.5rem !important;
+    background-color: #1a1b26 !important;
+    border-radius: 0.75rem !important;
+    color: #a9b1d6 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+    overflow-x: auto;
+    margin: 2rem 0 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+::ng-deep .prose pre::before {
+    content: '';
+    position: absolute;
+    top: 1.1rem;
+    left: 1.1rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: #ff5f56;
+    box-shadow: 1.25rem 0 0 #ffbd2e, 2.5rem 0 0 #27c93f;
+}
+
+::ng-deep .prose pre code {
+    background: none !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-size: inherit !important;
+    border: none !important;
+}
+
+::ng-deep .prose h1,
+::ng-deep .prose h2,
+::ng-deep .prose h3 {
+    font-weight: 900 !important;
+    letter-spacing: -0.025em !important;
+    margin-top: 3rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+::ng-deep .prose h1 {
+    font-size: 3.5rem !important;
+    line-height: 1.1 !important;
+}
+
+::ng-deep .prose h2 {
+    font-size: 2.75rem !important;
+    line-height: 1.2 !important;
+}
+
+::ng-deep .prose h3 {
+    font-size: 2.25rem !important;
+    line-height: 1.3 !important;
+}
+
+::ng-deep .prose p,
+::ng-deep .prose ul,
+::ng-deep .prose ol,
+::ng-deep .prose li {
+    font-size: 1.15rem !important;
+    line-height: 1.8 !important;
+}
+
+::ng-deep .dark .prose h1,
+::ng-deep .dark .prose h2,
+::ng-deep .dark .prose h3 {
+    color: #ffffff !important;
+}
+
+::ng-deep .dark .prose p,
+::ng-deep .dark .prose li {
+    color: #cbd5e1 !important;
+}
+
+::ng-deep .dark .prose strong {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}

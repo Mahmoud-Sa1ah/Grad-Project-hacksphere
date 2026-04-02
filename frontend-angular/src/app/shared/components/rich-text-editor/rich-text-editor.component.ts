@@ -117,7 +117,7 @@ export class RichTextEditorComponent implements ControlValueAccessor, AfterViewI
     }
 
     insertImage(url: string) {
-        const imgHtml = `<img src="${url}" class="editor-image" style="max-width: 100%; border-radius: 6px; cursor: pointer;">`;
+        const imgHtml = `<img src="${url}" class="editor-image">`;
         this.execCommand('insertHTML', imgHtml);
         this.uploading = false;
     }

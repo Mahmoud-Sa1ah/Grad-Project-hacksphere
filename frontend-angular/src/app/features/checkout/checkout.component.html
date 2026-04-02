@@ -1,0 +1,119 @@
+<div class="checkout-page">
+
+    <!-- Loading / Redirecting -->
+    <div class="checkout-loading" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading payment details…</p>
+    </div>
+
+    <!-- Success state -->
+    <div class="checkout-success" *ngIf="success">
+        <div class="success-icon">✓</div>
+        <h2>Payment Successful!</h2>
+        <p>You have been upgraded to <strong>{{ plan?.name }}</strong> plan.</p>
+        <p class="redirect-note">Redirecting you back…</p>
+    </div>
+
+    <!-- Payment form -->
+    <div class="checkout-container" *ngIf="!loading && !success">
+        <!-- Left: Order summary -->
+        <div class="order-summary" *ngIf="plan">
+            <div class="summary-badge">Secure Checkout</div>
+            <h2 class="summary-title">{{ plan.name }} Plan</h2>
+            <p class="summary-desc">{{ plan.description }}</p>
+
+            <div class="summary-price">
+                <span class="price-big">${{ plan.priceMonthly }}</span>
+                <span class="price-per">/month</span>
+            </div>
+
+            <ul class="summary-features">
+                <li *ngFor="let f of plan.features">
+                    <span class="chk">✓</span> {{ f }}
+                </li>
+            </ul>
+
+            <div class="summary-limits">
+                <div class="slimit">
+                    <span>Daily requests</span>
+                    <strong>{{ plan.dailyLimit === -1 ? 'Unlimited' : plan.dailyLimit }}</strong>
+                </div>
+                <div class="slimit">
+                    <span>Monthly requests</span>
+                    <strong>{{ plan.monthlyLimit === -1 ? 'Unlimited' : plan.monthlyLimit }}</strong>
+                </div>
+                <div class="slimit">
+                    <span>Rate limit</span>
+                    <strong>{{ plan.requestsPerMinute }} req/min</strong>
+                </div>
+            </div>
+
+            <div class="security-note">
+                🔒 Secure, encrypted payment · Cancel anytime
+            </div>
+        </div>
+
+        <!-- Right: Card form -->
+        <div class="payment-form-wrap">
+            <h3 class="form-title">Payment Details</h3>
+
+            <div class="error-banner" *ngIf="error">⚠️ {{ error }}</div>
+
+            <!-- Credit card visual -->
+            <div class="card-visual">
+                <div class="card-chip">■</div>
+                <div class="card-number-display">{{ formattedCard || '•••• •••• •••• ••••' }}</div>
+                <div class="card-bottom">
+                    <div>
+                        <div class="card-label">Card Holder</div>
+                        <div class="card-value">{{ cardName || 'FULL NAME' }}</div>
+                    </div>
+                    <div>
+                        <div class="card-label">Expires</div>
+                        <div class="card-value">{{ expiry || 'MM/YY' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <form (ngSubmit)="submit()" #payForm="ngForm">
+                <div class="field-group">
+                    <label>Cardholder Name</label>
+                    <input type="text" [(ngModel)]="cardName" name="cardName" placeholder="John Smith"
+                        autocomplete="cc-name" />
+                </div>
+
+                <div class="field-group">
+                    <label>Card Number</label>
+                    <div class="card-input-wrap">
+                        <input type="text" [value]="cardNumber" (input)="onCardInput($event)" name="cardNumber"
+                            placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number"
+                            inputmode="numeric" />
+                        <span class="card-brand">💳</span>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label>Expiry Date</label>
+                        <input type="text" [value]="expiry" (input)="onExpiryInput($event)" name="expiry"
+                            placeholder="MM/YY" maxlength="5" autocomplete="cc-exp" inputmode="numeric" />
+                    </div>
+                    <div class="field-group">
+                        <label>CVV</label>
+                        <input type="password" [value]="cvv" (input)="onCvvInput($event)" name="cvv" placeholder="•••"
+                            maxlength="4" autocomplete="cc-csc" inputmode="numeric" />
+                    </div>
+                </div>
+
+                <button type="submit" class="pay-btn" [disabled]="!isFormValid || processing">
+                    <span *ngIf="!processing">Pay ${{ plan?.priceMonthly }}/month</span>
+                    <span *ngIf="processing" class="btn-loading">
+                        <span class="dots-spinner"></span> Processing…
+                    </span>
+                </button>
+
+                <a routerLink="/plans" class="cancel-link">← Back to Plans</a>
+            </form>
+        </div>
+    </div>
+</div>

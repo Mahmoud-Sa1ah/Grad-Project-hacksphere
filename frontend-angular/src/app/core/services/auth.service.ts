@@ -1,7 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, catchError, map, of, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { User } from '../models/user.model';
 import { JwtHelperService } from '@auth0/angular-jwt';
 
@@ -132,7 +132,14 @@ export class AuthService {
             bio: user.bio || user.Bio,
             completedRooms: user.completedRooms || user.CompletedRooms,
             points: user.points || user.Points,
-            streak: user.streak || user.Streak
+            streak: user.streak || user.Streak,
+            isFirstTimeUser: user.isFirstTimeUser ?? user.IsFirstTimeUser ?? true,
+            githubUrl: user.githubUrl || user.GithubUrl,
+            twitterUrl: user.twitterUrl || user.TwitterUrl,
+            linkedinUrl: user.linkedinUrl || user.LinkedinUrl,
+            websiteUrl: user.websiteUrl || user.WebsiteUrl,
+            followerCount: user.followerCount || user.FollowerCount,
+            followingCount: user.followingCount || user.FollowingCount
         };
     }
 

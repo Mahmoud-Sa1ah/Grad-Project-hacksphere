@@ -1,21 +1,21 @@
-# PentestHub - Cybersecurity Pentesting Platform
+# HackSphere - Cybersecurity Pentesting Platform
 
-A comprehensive full-stack pentesting platform built with React, ASP.NET Core, and a portable launcher client.
+A comprehensive full-stack pentesting platform built with Angular, ASP.NET Core, and a portable launcher client.
 
 ## 🏗️ Architecture
 
-- **Frontend**: React 18 + TypeScript + Vite + TailwindCSS
+- **Frontend**: Angular 19 + TypeScript + TailwindCSS
 - **Backend**: ASP.NET Core 9 Web API
 - **Database**: MySQL
 - **Real-time**: SignalR
-- **AI Integration**: Local LLM API (GPT4All compatible)
+- **AI Integration**: Native Google Gemini API
 - **Launcher**: C# .NET 9 Console Application
 
 ## 📁 Project Structure
 
 ```
 /
-├── frontend-react/          # React frontend application
+├── frontend-angular/        # Angular frontend application
 ├── backend-api/             # ASP.NET Core Web API
 ├── launcher-client/         # Portable C# launcher executable
 ├── tools-containerized/     # Directory for pentesting tools
@@ -27,10 +27,10 @@ A comprehensive full-stack pentesting platform built with React, ASP.NET Core, a
 
 ### Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 20+ and npm
 - .NET 9 SDK
 - MySQL Server
-- GPT4All or compatible LLM API (optional, for AI features)
+- Google Gemini API Key (for AI features)
 
 ### Backend Setup
 
@@ -54,13 +54,13 @@ A comprehensive full-stack pentesting platform built with React, ASP.NET Core, a
    dotnet run
    ```
 
-   The API will be available at `http://localhost:5000`
+   The API will be available at `https://localhost:53812`
 
 ### Frontend Setup
 
-1. Navigate to `frontend-react`:
+1. Navigate to `frontend-angular`:
    ```bash
-   cd frontend-react
+   cd frontend-angular
    ```
 
 2. Install dependencies:
@@ -73,7 +73,7 @@ A comprehensive full-stack pentesting platform built with React, ASP.NET Core, a
    npm run dev
    ```
 
-   The frontend will be available at `http://localhost:5173`
+   The frontend will be available at `http://localhost:4200`
 
 ### Launcher Setup
 
@@ -94,12 +94,12 @@ A comprehensive full-stack pentesting platform built with React, ASP.NET Core, a
 
 4. Run the launcher:
    ```bash
-   ./bin/Release/net9.0/win-x64/publish/PentestHub.Launcher.exe
+   ./bin/Release/net9.0/win-x64/publish/HackSphere.Launcher.exe
    ```
 
    Or with custom API URL and tools path:
    ```bash
-   ./PentestHub.Launcher.exe http://localhost:5000 ../tools-containerized
+   ./HackSphere.Launcher.exe https://localhost:53812 ../tools-containerized
    ```
 
 ## 🔧 Configuration
@@ -109,10 +109,9 @@ A comprehensive full-stack pentesting platform built with React, ASP.NET Core, a
 Update `backend-api/appsettings.json`:
 ```json
 {
-  "AI": {
-    "ApiUrl": "http://localhost:4891/v1/chat/completions",
-    "ApiKey": "",
-    "Model": "gpt4all-j"
+  "Gemini": {
+    "ApiKey": "YOUR_GEMINI_API_KEY",
+    "Model": "gemini-1.5-flash"
   }
 }
 ```
@@ -128,8 +127,10 @@ Place your pentesting tool executables in the `tools-containerized` directory. T
 - ✅ Dashboard with real-time updates
 - ✅ Tools management (60+ tools)
 - ✅ Labs and challenges
-- ✅ AI chat assistant
+- ✅ AI chat assistant 
 - ✅ Report generation and download
+- ✅ Moderation System (Report with Undo)
+- ✅ Categorized AI Tools Navigation
 - ✅ Dark mode support
 - ✅ Real-time notifications via SignalR
 - ✅ Responsive design
@@ -207,7 +208,7 @@ The platform uses the following main entities:
 ### Frontend
 Deploy to Netlify, Vercel, or any static hosting:
 ```bash
-cd frontend-react
+cd frontend-angular
 npm run build
 # Deploy the 'dist' folder
 ```
@@ -222,7 +223,7 @@ dotnet publish -c Release
 
 ### Launcher
 The launcher is a portable executable that can be distributed as a ZIP file containing:
-- `PentestHub.Launcher.exe`
+- `HackSphere.Launcher.exe`
 - `tools-containerized/` directory with tools
 
 ## 📄 License

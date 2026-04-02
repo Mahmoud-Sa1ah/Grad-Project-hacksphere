@@ -99,4 +99,9 @@ public class LabRepository : ILabRepository
             .Include(li => li.Lab)
             .ToListAsync();
     }
+
+    public async Task<Lab?> GetBySlugAsync(string slug)
+    {
+        return await _context.Labs.FirstOrDefaultAsync(l => l.Slug == slug);
+    }
 }

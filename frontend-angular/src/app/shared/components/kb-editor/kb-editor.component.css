@@ -1,0 +1,31 @@
+.editor-btn {
+    @apply p-1.5 rounded text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center justify-center;
+}
+
+.editor-btn.is-active {
+    @apply bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-medium;
+}
+
+::ng-deep .tiptap {
+    @apply outline-none min-h-[300px];
+}
+
+::ng-deep .tiptap p.is-editor-empty:first-child::before {
+    color: #adb5bd;
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+}
+
+::ng-deep .tiptap pre {
+    @apply bg-gray-900 rounded-lg p-4 font-mono text-sm text-gray-100 overflow-x-auto my-4;
+}
+
+::ng-deep .tiptap pre code {
+    @apply bg-transparent p-0 text-inherit;
+}
+
+::ng-deep .tiptap code {
+    @apply bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400 px-1.5 py-0.5 rounded font-mono text-sm;
+}

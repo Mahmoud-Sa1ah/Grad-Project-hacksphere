@@ -21,10 +21,12 @@ interface LeaderboardUser {
   badges: any[];
 }
 
+import { UserMiniProfileCardComponent } from '../../../shared/components/user-mini-profile-card/user-mini-profile-card.component';
+
 @Component({
   selector: 'app-leaderboard',
   standalone: true,
-  imports: [CommonModule, NgIconComponent],
+  imports: [CommonModule, NgIconComponent, UserMiniProfileCardComponent],
   templateUrl: './leaderboard.component.html',
   styleUrl: './leaderboard.component.css',
   viewProviders: [provideIcons({
@@ -38,11 +40,20 @@ interface LeaderboardUser {
 export class LeaderboardComponent implements OnInit {
   leaderboard: LeaderboardUser[] = [];
   loading = true;
+  selectedUsername: string | null = null;
 
   constructor(private http: HttpClient) { }
 
   ngOnInit() {
     this.loadLeaderboard();
+  }
+
+  openMiniProfile(username: string) {
+    this.selectedUsername = username;
+  }
+
+  closeMiniProfile() {
+    this.selectedUsername = null;
   }
 
   loadLeaderboard() {

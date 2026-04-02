@@ -1,4 +1,4 @@
-# PentestHub Setup Guide
+# HackSphere Setup Guide
 
 ## Quick Start
 
@@ -7,7 +7,7 @@
 1. Install MySQL Server
 2. Create a database:
    ```sql
-   CREATE DATABASE PentestHub;
+   CREATE DATABASE HackSphere;
    ```
 3. Update `backend-api/appsettings.json` with your connection string
 
@@ -19,17 +19,17 @@ dotnet restore
 dotnet run
 ```
 
-The API will start on `http://localhost:5000`
+The API will start on `https://localhost:53812/`
 
-### 3. Frontend Setup
+### 3. Frontend Setup (Angular)
 
 ```bash
-cd frontend-react
+cd frontend-angular
 npm install
-npm run dev
+npm run start
 ```
 
-The frontend will start on `http://localhost:5173`
+The frontend will start on `http://localhost:4200`
 
 ### 4. Launcher Setup
 
@@ -41,7 +41,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 Run the launcher:
 ```bash
-./bin/Release/net9.0/win-x64/publish/PentestHub.Launcher.exe
+./bin/Release/net9.0/win-x64/publish/HackSphere.Launcher.exe
 ```
 
 ## First User
@@ -50,15 +50,15 @@ Run the launcher:
 2. Default role is "Student" (RoleId: 2)
 3. Admin role (RoleId: 1) can be assigned manually in the database
 
-## AI Integration (Optional)
+## AI Integration
 
-1. Install GPT4All or set up a compatible LLM API
+1. Get a Google API Key from Google AI Studio.
 2. Update `backend-api/appsettings.json`:
    ```json
    {
-     "AI": {
-       "ApiUrl": "http://localhost:4891/v1/chat/completions",
-       "Model": "gpt4all-j"
+     "Gemini": {
+       "ApiKey": "YOUR_GEMINI_API_KEY",
+       "Model": "gemini-1.5-flash"
      }
    }
    ```
@@ -79,7 +79,7 @@ Run the launcher:
 ### Frontend can't connect to backend
 - Verify backend is running on port 5000
 - Check CORS settings in `Program.cs`
-- Verify proxy settings in `vite.config.ts`
+- Verify environment configuration in `src/environments/`
 
 ### Launcher won't connect
 - Verify backend is running

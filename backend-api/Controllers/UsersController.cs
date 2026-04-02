@@ -104,11 +104,11 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> DeleteAccount()
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
+
         var role = User.FindFirstValue(ClaimTypes.Role);
         if (role == "Admin")
         {
-             return BadRequest(new { message = "Admin accounts cannot be deleted." });
+            return BadRequest(new { message = "Admin accounts cannot be deleted." });
         }
 
         var success = await _userService.DeleteAccountAsync(userId);
@@ -118,6 +118,73 @@ public class UsersController : ControllerBase
         }
         return Ok(new { message = "Account deleted successfully" });
     }
+
+    [HttpGet("{id}/mini-profile")]
+    [Authorize]
+    public async Task<IActionResult> GetMiniProfile(int id)
+    {
+        var currentUserIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int? currentUserId = string.IsNullOrEmpty(currentUserIdStr) ? null : int.Parse(currentUserIdStr);
+
+        var profile = await _userService.GetMiniProfileAsync(id, currentUserId);
+        if (profile == null) return NotFound();
+
+        return Ok(profile);
+    }
+
+    [HttpPost("{id}/follow")]
+    [Authorize]
+    public async Task<IActionResult> FollowUser(int id)
+    {
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        var success = await _userService.FollowUserAsync(currentUserId, id);
+        if (!success) return BadRequest(new { message = "Unable to follow user" });
+
+        return Ok(new { message = "Successfully followed user" });
+    }
+
+    [HttpDelete("{id}/follow")]
+    [Authorize]
+    public async Task<IActionResult> UnfollowUser(int id)
+    {
+        var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        var success = await _userService.UnfollowUserAsync(currentUserId, id);
+        if (!success) return BadRequest(new { message = "Unable to unfollow user" });
+
+        return Ok(new { message = "Successfully unfollowed user" });
+    }
+
+    [HttpPost("update-socials")]
+    [Authorize]
+    public async Task<IActionResult> UpdateSocials([FromBody] UpdateSocialsDto dto)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        var success = await _userService.UpdateSocialsAsync(userId, dto.GithubUrl, dto.TwitterUrl, dto.LinkedinUrl, dto.WebsiteUrl);
+        if (!success) return BadRequest(new { message = "Failed to update socials" });
+
+        return Ok(new { message = "Social profile updated successfully" });
+    }
+
+    [HttpGet("public/{username}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetPublicProfile(string username)
+    {
+        var currentUserIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int? currentUserId = string.IsNullOrEmpty(currentUserIdStr) ? null : int.Parse(currentUserIdStr);
+
+        var profile = await _userService.GetPublicProfileByUsernameAsync(username, currentUserId);
+        if (profile == null) return NotFound();
+
+        return Ok(profile);
+    }
+}
+
+public class UpdateSocialsDto
+{
+    public string? GithubUrl { get; set; }
+    public string? TwitterUrl { get; set; }
+    public string? LinkedinUrl { get; set; }
+    public string? WebsiteUrl { get; set; }
 }
 
 public class UpdateBioDto

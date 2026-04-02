@@ -27,12 +27,6 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.Email == email);
     }
 
-    public async Task<User?> GetByUsernameAsync(string username)
-    {
-        return await _context.Users
-            .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Name == username);
-    }
 
     public async Task<User?> GetByEmailOrUsernameAsync(string emailOrUsername)
     {
@@ -68,5 +62,51 @@ public class UserRepository : IUserRepository
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<User?> GetUserWithFollowsAndBadgesAsync(int userId)
+    {
+        return await _context.Users
+            .Include(u => u.Role)
+            .Include(u => u.Followers)
+            .Include(u => u.Following)
+            .Include(u => u.UserBadges)
+                .ThenInclude(ub => ub.Badge)
+            .FirstOrDefaultAsync(u => u.UserId == userId);
+    }
+
+    public async Task<bool> IsFollowerAsync(int followerId, int followedId)
+    {
+        return await _context.UserFollows
+            .AnyAsync(f => f.FollowerId == followerId && f.FollowedId == followedId);
+    }
+
+    public async Task AddFollowAsync(UserFollow follow)
+    {
+        await _context.UserFollows.AddAsync(follow);
+    }
+
+    public async Task RemoveFollowAsync(int followerId, int followedId)
+    {
+        var follow = await _context.UserFollows
+            .FirstOrDefaultAsync(f => f.FollowerId == followerId && f.FollowedId == followedId);
+        if (follow != null)
+        {
+            _context.UserFollows.Remove(follow);
+        }
+    }
+
+    public async Task<int> GetRankAsync(int points)
+    {
+        return await _context.Users.CountAsync(u => u.Points > points) + 1;
+    }
+
+    public async Task<User?> GetByUsernameAsync(string username)
+    {
+        return await _context.Users
+            .Include(u => u.Role)
+            .Include(u => u.Followers)
+            .Include(u => u.Following)
+            .FirstOrDefaultAsync(u => u.Name == username);
     }
 }

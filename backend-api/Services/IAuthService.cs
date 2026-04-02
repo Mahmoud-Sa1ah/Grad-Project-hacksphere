@@ -7,7 +7,7 @@ public interface IAuthService
     Task<AuthResponseDto?> LoginAsync(LoginDto loginDto);
     Task<AuthResponseDto?> RegisterAsync(RegisterDto registerDto);
     Task<bool> ChangePasswordAsync(int userId, string oldPassword, string newPassword);
-    
+
     // Password Reset
     Task<bool> ForgotPasswordAsync(string email);
     Task<bool> ResetPasswordAsync(string token, string newPassword);

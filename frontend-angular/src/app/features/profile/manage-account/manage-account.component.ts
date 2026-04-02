@@ -1,20 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfileService } from '../services/profile.service';
 import { User } from '../../../core/models/user.model';
 import { ToastrService } from 'ngx-toastr';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideCircleCheck, lucideCircleX, lucideClock, lucideUpload, lucideUser, lucideLock, lucideShield, lucideGlobe } from '@ng-icons/lucide';
+import { lucideCircleCheck, lucideCircleX, lucideClock, lucideUpload, lucideUser, lucideLock, lucideShield, lucideGlobe, lucideTrash2 } from '@ng-icons/lucide';
 import { QRCodeComponent } from 'angularx-qrcode';
 
 @Component({
     selector: 'app-manage-account',
     standalone: true,
     imports: [CommonModule, FormsModule, NgIconComponent, QRCodeComponent],
-    viewProviders: [provideIcons({ lucideCircleCheck, lucideCircleX, lucideClock, lucideUpload, lucideUser, lucideLock, lucideShield, lucideGlobe })],
+    viewProviders: [provideIcons({ lucideCircleCheck, lucideCircleX, lucideClock, lucideUpload, lucideUser, lucideLock, lucideShield, lucideGlobe, lucideTrash2 })],
     templateUrl: './manage-account.component.html',
     styleUrl: './manage-account.component.css'
 })
@@ -41,7 +41,6 @@ export class ManageAccountComponent implements OnInit {
     constructor(
         private authService: AuthService,
         private profileService: ProfileService,
-        private router: Router,
         private toastr: ToastrService
     ) { }
 
@@ -211,6 +210,20 @@ export class ManageAccountComponent implements OnInit {
                 this.loadDomains();
             },
             error: (err: any) => this.toastr.error(err.error?.message || 'Upload failed')
+        });
+    }
+
+    handleDeleteDomain(id: number) {
+        if (!confirm('Are you sure you want to delete this domain?')) {
+            return;
+        }
+
+        this.profileService.deleteDomain(id).subscribe({
+            next: () => {
+                this.toastr.success('Domain deleted successfully');
+                this.loadDomains(); // Reload the list
+            },
+            error: (err: any) => this.toastr.error(err.error?.message || 'Failed to delete domain')
         });
     }
 }

@@ -51,7 +51,7 @@ public class GamificationController : ControllerBase
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
         var user = await _context.Users.FindAsync(userId);
-        
+
         if (user == null) return NotFound();
 
         // Calculate Rank

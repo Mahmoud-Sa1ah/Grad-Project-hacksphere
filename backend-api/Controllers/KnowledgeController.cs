@@ -29,7 +29,12 @@ public class KnowledgeController : ControllerBase
                 k.Title,
                 k.Category,
                 k.Content,
+                k.ContentBlocksJson,
                 k.Tags,
+                k.Difficulty,
+                k.EstimatedReadTimeMinutes,
+                k.IsFeatured,
+                k.ThumbnailUrl,
                 k.CreatedAt,
                 k.UpdatedAt
             })
@@ -49,7 +54,14 @@ public class KnowledgeController : ControllerBase
                 k.Title,
                 k.Category,
                 k.Content,
+                k.ContentBlocksJson, // The new structured blocks 
                 k.Tags,
+                k.Difficulty,
+                k.EstimatedReadTimeMinutes,
+                k.IsFeatured,
+                k.MetaTitle,
+                k.MetaDescription,
+                k.ThumbnailUrl,
                 k.CreatedAt,
                 k.UpdatedAt
             })

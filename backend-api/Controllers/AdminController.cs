@@ -47,7 +47,7 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> DeleteUser(int id)
     {
         var currentUserId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
+
         // Prevent self-deletion
         if (id == currentUserId)
         {
@@ -176,8 +176,16 @@ public class AdminController : ControllerBase
                 k.Title,
                 k.Category,
                 k.Content,
+                k.ContentBlocksJson,
                 k.Tags,
                 k.IsPublished,
+                k.Difficulty,
+                k.EstimatedReadTimeMinutes,
+                k.IsFeatured,
+                k.MetaTitle,
+                k.MetaDescription,
+                k.ThumbnailUrl,
+                k.HasManualThumbnail,
                 k.CreatedAt,
                 k.UpdatedAt
             })
@@ -197,8 +205,16 @@ public class AdminController : ControllerBase
                 k.Title,
                 k.Category,
                 k.Content,
+                k.ContentBlocksJson,
                 k.Tags,
                 k.IsPublished,
+                k.Difficulty,
+                k.EstimatedReadTimeMinutes,
+                k.IsFeatured,
+                k.MetaTitle,
+                k.MetaDescription,
+                k.ThumbnailUrl,
+                k.HasManualThumbnail,
                 k.CreatedAt,
                 k.UpdatedAt,
                 k.CreatedBy
@@ -240,6 +256,14 @@ public class AdminController : ControllerBase
                         Content TEXT NOT NULL,
                         Tags VARCHAR(500),
                         IsPublished BOOLEAN NOT NULL DEFAULT TRUE,
+                        Difficulty VARCHAR(50) NOT NULL DEFAULT '',
+                        EstimatedReadTimeMinutes INT NOT NULL DEFAULT 0,
+                        IsFeatured BOOLEAN NOT NULL DEFAULT FALSE,
+                        MetaTitle VARCHAR(200) NOT NULL DEFAULT '',
+                        MetaDescription TEXT NOT NULL DEFAULT '',
+                        ThumbnailUrl TEXT NOT NULL DEFAULT '',
+                        HasManualThumbnail BOOLEAN NOT NULL DEFAULT FALSE,
+                        ContentBlocksJson LONGTEXT NOT NULL DEFAULT '[]',
                         CreatedAt DATETIME(6) NOT NULL,
                         UpdatedAt DATETIME(6) NULL,
                         CreatedBy INT NULL
@@ -251,9 +275,17 @@ public class AdminController : ControllerBase
             {
                 Title = dto.Title,
                 Category = dto.Category ?? "General",
-                Content = dto.Content,
+                Content = dto.Content ?? "",
+                ContentBlocksJson = dto.ContentBlocksJson ?? "[]",
                 Tags = dto.Tags ?? "",
                 IsPublished = dto.IsPublished ?? true,
+                Difficulty = dto.Difficulty ?? "",
+                EstimatedReadTimeMinutes = dto.EstimatedReadTimeMinutes,
+                IsFeatured = dto.IsFeatured,
+                MetaTitle = dto.MetaTitle ?? "",
+                MetaDescription = dto.MetaDescription ?? "",
+                ThumbnailUrl = dto.ThumbnailUrl ?? "",
+                HasManualThumbnail = dto.HasManualThumbnail,
                 CreatedBy = userId,
                 CreatedAt = DateTime.UtcNow
             };
@@ -283,17 +315,20 @@ public class AdminController : ControllerBase
             return NotFound(new { message = "Knowledge article not found" });
         }
 
-        if (!string.IsNullOrWhiteSpace(dto.Title))
-            article.Title = dto.Title;
-        if (!string.IsNullOrWhiteSpace(dto.Category))
-            article.Category = dto.Category;
-        if (!string.IsNullOrWhiteSpace(dto.Content))
-            article.Content = dto.Content;
-        if (dto.Tags != null)
-            article.Tags = dto.Tags;
-        if (dto.IsPublished.HasValue)
-            article.IsPublished = dto.IsPublished.Value;
-        
+        if (dto.Title != null) article.Title = dto.Title;
+        if (dto.Category != null) article.Category = dto.Category;
+        if (dto.Content != null) article.Content = dto.Content;
+        if (dto.ContentBlocksJson != null) article.ContentBlocksJson = dto.ContentBlocksJson;
+        if (dto.Tags != null) article.Tags = dto.Tags;
+        if (dto.IsPublished.HasValue) article.IsPublished = dto.IsPublished.Value;
+        if (dto.Difficulty != null) article.Difficulty = dto.Difficulty;
+        if (dto.EstimatedReadTimeMinutes.HasValue) article.EstimatedReadTimeMinutes = dto.EstimatedReadTimeMinutes.Value;
+        if (dto.IsFeatured.HasValue) article.IsFeatured = dto.IsFeatured.Value;
+        if (dto.MetaTitle != null) article.MetaTitle = dto.MetaTitle;
+        if (dto.MetaDescription != null) article.MetaDescription = dto.MetaDescription;
+        if (dto.ThumbnailUrl != null) article.ThumbnailUrl = dto.ThumbnailUrl;
+        if (dto.HasManualThumbnail.HasValue) article.HasManualThumbnail = dto.HasManualThumbnail.Value;
+
         article.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -378,9 +413,17 @@ public class CreateKnowledgeDto
 {
     public string Title { get; set; } = string.Empty;
     public string? Category { get; set; }
-    public string Content { get; set; } = string.Empty;
+    public string? Content { get; set; }
+    public string? ContentBlocksJson { get; set; }
     public string? Tags { get; set; }
     public bool? IsPublished { get; set; }
+    public string? Difficulty { get; set; }
+    public int EstimatedReadTimeMinutes { get; set; }
+    public bool IsFeatured { get; set; }
+    public string? MetaTitle { get; set; }
+    public string? MetaDescription { get; set; }
+    public string? ThumbnailUrl { get; set; }
+    public bool HasManualThumbnail { get; set; }
 }
 
 public class UpdateKnowledgeDto
@@ -388,8 +431,16 @@ public class UpdateKnowledgeDto
     public string? Title { get; set; }
     public string? Category { get; set; }
     public string? Content { get; set; }
+    public string? ContentBlocksJson { get; set; }
     public string? Tags { get; set; }
     public bool? IsPublished { get; set; }
+    public string? Difficulty { get; set; }
+    public int? EstimatedReadTimeMinutes { get; set; }
+    public bool? IsFeatured { get; set; }
+    public string? MetaTitle { get; set; }
+    public string? MetaDescription { get; set; }
+    public string? ThumbnailUrl { get; set; }
+    public bool? HasManualThumbnail { get; set; }
 }
 
 public class VerifyDomainDto

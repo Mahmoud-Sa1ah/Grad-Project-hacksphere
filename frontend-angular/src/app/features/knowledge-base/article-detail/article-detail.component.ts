@@ -7,12 +7,12 @@ import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideBookOpen, lucideShield, lucideLock, lucideCode, lucideSearch, lucideZap, lucideKey, lucideArrowLeft, lucideCalendar, lucideTag } from '@ng-icons/lucide';
 import { ToastrService } from 'ngx-toastr';
 
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { KbViewerComponent } from '../../../shared/components/kb-viewer/kb-viewer.component';
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, NgIconComponent, DatePipe],
+  imports: [CommonModule, RouterLink, NgIconComponent, DatePipe, KbViewerComponent],
   templateUrl: './article-detail.component.html',
   styleUrl: './article-detail.component.css',
   viewProviders: [provideIcons({ lucideBookOpen, lucideShield, lucideLock, lucideCode, lucideSearch, lucideZap, lucideKey, lucideArrowLeft, lucideCalendar, lucideTag })]
@@ -35,8 +35,7 @@ export class ArticleDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private knowledgeService: KnowledgeService,
-    private toastr: ToastrService,
-    private sanitizer: DomSanitizer
+    private toastr: ToastrService
   ) { }
 
   ngOnInit() {
@@ -61,10 +60,6 @@ export class ArticleDetailComponent implements OnInit {
         this.loading = false;
       }
     });
-  }
-
-  getSafeContent(content: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(content);
   }
 
   getIconName(category: string): string {

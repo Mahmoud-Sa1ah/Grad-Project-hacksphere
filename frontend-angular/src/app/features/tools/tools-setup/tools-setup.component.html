@@ -6,12 +6,12 @@
                 <div class="text-center space-y-4">
                     <h1
                         class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                        Tools Setup & Configuration
+                        Secure Tool Architecture
                     </h1>
                     <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                        Configure your environment for secure and effective penetration testing. Follow these guides to
-                        ensure
-                        compliance and safety.
+                        All 23 approved tools run in hardened Docker containers with layered security. Every scan passes
+                        through
+                        scope validation, argument mapping, and audit logging.
                     </p>
                 </div>
 
@@ -22,78 +22,167 @@
                         <ng-icon name="lucideCircleAlert" class="w-8 h-8 text-amber-600 dark:text-amber-500"></ng-icon>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-amber-900 dark:text-amber-400 mb-2">Legal Disclaimer &
-                            Authorisation
+                        <h3 class="text-lg font-bold text-amber-900 dark:text-amber-400 mb-2">Authorized Testing Only
                         </h3>
                         <p class="text-amber-800 dark:text-amber-200/80 leading-relaxed mb-4">
-                            The tools provided in this platform (Nmap, SQLMap, etc.) are powerful and can cause
-                            disruption if
-                            misused. You must strictly adhere to the following rules:
+                            All scans are enforced through a multi-layer security pipeline. You must comply with:
                         </p>
                         <ul class="list-disc list-inside space-y-1 text-amber-800 dark:text-amber-200/80 text-sm">
-                            <li>Only target systems you own or have explicit written permission to test.</li>
-                            <li>Do not scan government, military, or critical infrastructure networks.</li>
-                            <li>Always verify the scope of your engagement before launching any tool.</li>
-                            <li>Use the "Safe Mode" flags unless you understand the impact of aggressive scans.</li>
+                            <li><strong>Safe Mode:</strong> Only active lab instances and whitelisted targets.</li>
+                            <li><strong>Verified Mode:</strong> Only domains you have verified ownership of.</li>
+                            <li>Internal IPs (127.x, 10.x, 172.16-31.x, 169.254.x) are always blocked.</li>
+                            <li>DNS rebinding attacks are detected and prevented with double-resolve checks.</li>
+                            <li>All scans are recorded in the forensic audit log with immutable snapshots.</li>
                         </ul>
                     </div>
                 </div>
 
-                <!-- Guides Grid -->
+                <!-- Security Architecture Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Docker Setup -->
+                    <!-- Container Hardening -->
                     <div
                         class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
                         <div
                             class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mb-4">
                             <ng-icon name="lucideFolder" class="w-6 h-6 text-blue-600 dark:text-blue-400"></ng-icon>
                         </div>
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Docker Environment</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
-                            Learn how to set up the containerized environment for tool isolation and safety.
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Container Hardening</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
+                            Every tool runs in an isolated Docker container with:
                         </p>
-                        <button (click)="downloadGuide('docker')"
-                            class="text-blue-600 dark:text-blue-400 font-medium text-sm flex items-center hover:underline">
-                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
-                            Download Guide (PDF)
-                        </button>
+                        <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                            <li>• <code class="text-xs bg-gray-100 dark:bg-gray-700 px-1 rounded">--cap-drop=ALL</code>
+                                — No Linux capabilities</li>
+                            <li>• <code class="text-xs bg-gray-100 dark:bg-gray-700 px-1 rounded">--read-only</code> —
+                                Immutable filesystem</li>
+                            <li>• <code
+                                    class="text-xs bg-gray-100 dark:bg-gray-700 px-1 rounded">--user 1000:1000</code> —
+                                Non-root execution</li>
+                            <li>• <code
+                                    class="text-xs bg-gray-100 dark:bg-gray-700 px-1 rounded">--pids-limit 100</code> —
+                                Fork bomb protection</li>
+                            <li>• <code class="text-xs bg-gray-100 dark:bg-gray-700 px-1 rounded">--memory 512m</code> —
+                                Resource capping</li>
+                        </ul>
                     </div>
 
-                    <!-- Nmap Config -->
+                    <!-- Scan Modes -->
+                    <div
+                        class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
+                        <div
+                            class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mb-4">
+                            <ng-icon name="lucideCircleCheck"
+                                class="w-6 h-6 text-green-600 dark:text-green-400"></ng-icon>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Scan Modes</h3>
+                        <div class="space-y-3">
+                            <div
+                                class="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
+                                <h4 class="font-semibold text-green-800 dark:text-green-300 text-sm">🛡️ Safe Mode</h4>
+                                <p class="text-xs text-green-700 dark:text-green-400">CTF labs & whitelisted targets.
+                                    Network isolated (--network=none). Non-invasive scans only.</p>
+                            </div>
+                            <div
+                                class="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 border border-amber-200 dark:border-amber-800">
+                                <h4 class="font-semibold text-amber-800 dark:text-amber-300 text-sm">🔒 Verified Mode
+                                </h4>
+                                <p class="text-xs text-amber-700 dark:text-amber-400">Verified domains only. Network
+                                    bridge allowed. Extended scan profiles available.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audit & Forensics -->
                     <div
                         class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
                         <div
                             class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mb-4">
                             <ng-icon name="lucideInfo" class="w-6 h-6 text-purple-600 dark:text-purple-400"></ng-icon>
                         </div>
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Nmap Optimization</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
-                            Best practices for network discovery, timing templates, and NSE script usage.
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Audit & Forensics</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
+                            Every scan execution creates immutable records:
                         </p>
-                        <button (click)="downloadGuide('nmap')"
-                            class="text-purple-600 dark:text-purple-400 font-medium text-sm flex items-center hover:underline">
-                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
-                            Download Cheatsheet (PDF)
-                        </button>
+                        <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                            <li>• Docker image SHA256 digest</li>
+                            <li>• Tool version at time of execution</li>
+                            <li>• Resolved target IP (post DNS check)</li>
+                            <li>• Exact argument profile used</li>
+                            <li>• Full audit trail with timestamps</li>
+                        </ul>
                     </div>
 
-                    <!-- SQLMap Guide -->
+                    <!-- Global Kill Switch -->
                     <div
                         class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-all">
                         <div
-                            class="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center mb-4">
-                            <ng-icon name="lucideCircleCheck"
-                                class="w-6 h-6 text-orange-600 dark:text-orange-400"></ng-icon>
+                            class="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center mb-4">
+                            <ng-icon name="lucideCircleAlert" class="w-6 h-6 text-red-600 dark:text-red-400"></ng-icon>
                         </div>
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">SQLMap & Databases</h3>
-                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
-                            Guide on safe SQL injection testing, tamper scripts, and data extraction.
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Global Kill Switch</h3>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm mb-3">
+                            Administrators can instantly halt all scans platform-wide. Additional controls include:
                         </p>
-                        <button (click)="downloadGuide('sqlmap')"
-                            class="text-orange-600 dark:text-orange-400 font-medium text-sm flex items-center hover:underline">
-                            <ng-icon name="lucideFileText" class="w-4 h-4 mr-2"></ng-icon>
-                            Download Guide (PDF)
-                        </button>
+                        <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                            <li>• Per-user rate limiting (configurable)</li>
+                            <li>• Per-tool scan timeouts</li>
+                            <li>• Output size cap (5MB per scan)</li>
+                            <li>• ANSI code stripping + HTML escape</li>
+                            <li>• Signed Docker image enforcement</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Approved Tools Table -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
+                        <ng-icon name="lucideFileText" class="w-5 h-5 text-blue-500"></ng-icon>
+                        <span>23 Approved Tools</span>
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left border-b border-gray-200 dark:border-gray-700">
+                                    <th class="py-2 pr-4 font-semibold text-gray-700 dark:text-gray-300">Category</th>
+                                    <th class="py-2 pr-4 font-semibold text-gray-700 dark:text-gray-300">Tools</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-600 dark:text-gray-400">
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-blue-600 dark:text-blue-400">Web Security</td>
+                                    <td class="py-2">Nmap, SQLMap, ffuf, Nuclei, Dalfox, WhatWeb</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-green-600 dark:text-green-400">Network</td>
+                                    <td class="py-2">dig, dnsrecon, TestSSL</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-cyan-600 dark:text-cyan-400">Reconnaissance
+                                    </td>
+                                    <td class="py-2">Subfinder, Amass, TheHarvester</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-indigo-600 dark:text-indigo-400">Auth & Crypto
+                                    </td>
+                                    <td class="py-2">John, JWT Analyzer, Crypto Toolkit</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-purple-600 dark:text-purple-400">File Analysis
+                                    </td>
+                                    <td class="py-2">strings, exiftool, file-signature, Entropy Analyzer, PE Analyzer
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-2 pr-4 font-medium text-orange-600 dark:text-orange-400">API Security
+                                    </td>
+                                    <td class="py-2">OpenAPI Parser, GraphQL Checker</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 pr-4 font-medium text-red-600 dark:text-red-400">DevSecOps</td>
+                                    <td class="py-2">Trivy</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -103,140 +192,6 @@
                         Go to Tools Dashboard
                     </a>
                 </div>
-            </div>
-        </div>
-
-        <!-- Overview -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
-                <ng-icon name="lucideInfo" class="w-5 h-5 text-blue-500"></ng-icon>
-                <span>Overview</span>
-            </h2>
-            <p class="text-gray-700 dark:text-gray-300 mb-4">
-                Before you can run any security tool in HackSphere, you must download and install the tool's executable
-                file.
-                Each tool requires its own binary, script, or executable file to be present on your system.
-            </p>
-            <div class="bg-blue-100 dark:bg-blue-900/30 border border-blue-300 dark:border-blue-700 rounded-lg p-4">
-                <p class="text-blue-800 dark:text-blue-200 text-sm">
-                    <strong>Important:</strong> Tools will not execute unless you have verified their installation.
-                    This ensures security and prevents errors from missing dependencies.
-                </p>
-            </div>
-        </div>
-
-        <!-- Step 1: Browse -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
-                <ng-icon name="lucideFolder" class="w-5 h-5 text-blue-500"></ng-icon>
-                <span>Step 1: Browse Tools</span>
-            </h2>
-            <div class="space-y-4">
-                <p class="text-gray-700 dark:text-gray-300">
-                    All available security tools are pre-configured on the HackSphere server. You do not need to install
-                    them locally.
-                </p>
-                <div class="bg-blue-100 dark:bg-blue-900/30 border border-blue-300 dark:border-blue-700 rounded-lg p-4">
-                    <p class="text-blue-800 dark:text-blue-200 text-sm">
-                        <strong>Simplified Access:</strong> Simply navigate to the Tools page and click "Run Tool" to
-                        start using any available utility.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 2: Request -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
-                <ng-icon name="lucideCircleCheck" class="w-5 h-5 text-green-500"></ng-icon>
-                <span>Step 2: Request New Tools</span>
-            </h2>
-            <div class="space-y-4">
-                <p class="text-gray-700 dark:text-gray-300">
-                    If a tool you need is missing, please contact the administrator to have it added to the
-                    `tools-containerized` directory on the server.
-                </p>
-            </div>
-        </div>
-
-        <!-- Common Tools -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
-                <ng-icon name="lucideFileText" class="w-5 h-5 text-purple-500"></ng-icon>
-                <span>Popular Tools & Download Links</span>
-            </h2>
-            <div class="space-y-3">
-                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Nmap</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">Network mapper and port scanner</p>
-                    <a href="https://nmap.org/download.html" target="_blank" rel="noopener noreferrer"
-                        class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm underline">
-                        Download from nmap.org →
-                    </a>
-                </div>
-                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">SQLMap</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">SQL injection tool</p>
-                    <a href="https://github.com/sqlmapproject/sqlmap" target="_blank" rel="noopener noreferrer"
-                        class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm underline">
-                        Download from GitHub →
-                    </a>
-                </div>
-                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Burp Suite</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">Web application security testing</p>
-                    <a href="https://portswigger.net/burp/communitydownload" target="_blank" rel="noopener noreferrer"
-                        class="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm underline">
-                        Download from PortSwigger →
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Troubleshooting -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
-                <ng-icon name="lucideCircleAlert" class="w-5 h-5 text-red-500"></ng-icon>
-                <span>Troubleshooting</span>
-            </h2>
-            <div class="space-y-3">
-                <div>
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Tool not found error</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
-                        Make sure the file path is correct and the file exists. Check for typos in the path and ensure
-                        you're using the correct file extension (.exe, .bat, .py, etc.).
-                    </p>
-                </div>
-                <div>
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Permission denied</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
-                        Ensure the tool executable has execute permissions. On Windows, this is usually automatic. On
-                        Linux/Mac, you may need to run <code
-                            class="bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded text-gray-900 dark:text-gray-300">chmod +x toolname</code>.
-                    </p>
-                </div>
-                <div>
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Tool requires dependencies</h3>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">
-                        Some tools require additional runtime environments (Python, Java, etc.). Install the required
-                        dependencies before verifying the tool.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Links -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Quick Links</h2>
-            <div class="flex flex-wrap gap-3">
-                <a routerLink="/tools"
-                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors cursor-pointer">
-                    Browse Tools
-                </a>
-                <a routerLink="/"
-                    class="px-4 py-2 bg-gray-600 dark:bg-gray-700 hover:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg transition-colors cursor-pointer">
-                    Back to Dashboard
-                </a>
             </div>
         </div>
     </div>

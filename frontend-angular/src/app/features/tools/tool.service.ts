@@ -15,8 +15,8 @@ export class ToolService {
         return this.http.get<Tool[]>(this.apiUrl);
     }
 
-    getTool(id: number): Observable<Tool> {
-        return this.http.get<Tool>(`${this.apiUrl}/${id}`);
+    getTool(slug: string): Observable<Tool> {
+        return this.http.get<Tool>(`${this.apiUrl}/slug/${slug}`);
     }
 
     downloadToolZip(toolId: number): Observable<Blob> {

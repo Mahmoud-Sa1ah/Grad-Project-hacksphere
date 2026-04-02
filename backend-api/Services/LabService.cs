@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using PentestHub.API.Data;
 using PentestHub.API.Data.Models;
 using PentestHub.API.Repositories;
 
@@ -9,12 +11,30 @@ public class LabService : ILabService
     private readonly ILabRepository _labRepository;
     private readonly IUserRepository _userRepository;
     private readonly IAIService _aiService;
+    private readonly ApplicationDbContext _context;
+    private readonly int _defaultDurationMinutes;
+    private readonly string _publicHostname;
 
-    public LabService(ILabRepository labRepository, IUserRepository userRepository, IAIService aiService)
+    public LabService(ILabRepository labRepository, IUserRepository userRepository, IAIService aiService, ApplicationDbContext context, IConfiguration configuration)
     {
         _labRepository = labRepository;
         _userRepository = userRepository;
         _aiService = aiService;
+        _context = context;
+
+        // Read default lab duration from config (fallback: 60 minutes)
+        _defaultDurationMinutes = configuration.GetValue<int>("Lab:DefaultDurationMinutes", 60);
+
+        // Read the public-facing hostname for lab URLs
+        // Uses the first entry from Server:PublicAddresses, falls back to "localhost" for local dev
+        var publicAddresses = configuration["Server:PublicAddresses"];
+        _publicHostname = "localhost";
+        if (!string.IsNullOrWhiteSpace(publicAddresses))
+        {
+            var first = publicAddresses.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+            if (!string.IsNullOrEmpty(first))
+                _publicHostname = first;
+        }
     }
 
     public async Task<List<Lab>> GetAllLabsAsync()
@@ -39,7 +59,7 @@ public class LabService : ILabService
         }
 
         var lab = await _labRepository.GetByIdAsync(labId);
-        
+
         // Flag validation: if the lab has a flag, check the submission matches
         if (lab != null && !string.IsNullOrEmpty(lab.Flag))
         {
@@ -150,106 +170,185 @@ public class LabService : ILabService
         if (lab == null) throw new Exception("Lab not found");
         if (string.IsNullOrEmpty(lab.DockerImage)) throw new Exception("This lab does not have a container image.");
 
-        // Start Container
-        // docker run -d -P --rm --name lab-{userId}-{labId} {image}
+        // 1. Generate unique names
         var containerName = $"lab-{userId}-{labId}";
-        
-        // Cleanup old if exists
-        try {
-            System.Diagnostics.Process.Start(@"C:\Program Files\Docker\Docker\resources\bin\docker.exe", $"rm -f {containerName}").WaitForExit();
-        } catch {}
+        var networkName = $"lab-net-{userId}-{labId}";
 
-        var securityFlags = "--cap-drop=ALL --security-opt=no-new-privileges --memory=\"512m\" --cpus=\"1.0\"";
+        // Cleanup old if exists
+        try
+        {
+            System.Diagnostics.Process.Start(@"C:\Program Files\Docker\Docker\resources\bin\docker.exe", $"rm -f {containerName}").WaitForExit();
+            System.Diagnostics.Process.Start(@"C:\Program Files\Docker\Docker\resources\bin\docker.exe", $"network rm {networkName}").WaitForExit();
+        }
+        catch { }
+
+        // 2. Create dedicated isolated network
+        var netProcess = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+            Arguments = $"network create {networkName}",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        System.Diagnostics.Process.Start(netProcess)?.WaitForExit();
+
+        var hostPort = GetFreePort();
+        var internalPort = lab.ContainerPort ?? 80;
+
+        // 3. Start Container in isolated network with target alias AND host port mapping
+        var securityFlags = $"--cap-drop=ALL --security-opt=no-new-privileges --memory=\"512m\" --cpus=\"1.0\" --network {networkName} --network-alias targetlab";
         var processInfo = new System.Diagnostics.ProcessStartInfo
         {
             FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
-            Arguments = $"run -d -P --rm --name {containerName} {securityFlags} {lab.DockerImage}",
+            Arguments = $"run -d --rm --name {containerName} -p {hostPort}:{internalPort} {securityFlags} {lab.DockerImage}",
             RedirectStandardOutput = true,
+            RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };
 
         var process = System.Diagnostics.Process.Start(processInfo);
         if (process == null) throw new Exception("Failed to start docker process");
+
+        string output = await process.StandardOutput.ReadToEndAsync();
+        string error = await process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync();
-        
-        if (process.ExitCode != 0) throw new Exception("Failed to start lab container");
 
-        var containerId = (await process.StandardOutput.ReadToEndAsync()).Trim();
-
-        // Get mapped port
-        // docker port {containerName} {internalPort}
-        // Assuming internal port 80 or 8080 or the one defined in Lab.ContainerPort
-        var internalPort = lab.ContainerPort ?? 80;
-        
-        var portProcess = new System.Diagnostics.ProcessStartInfo
+        if (process.ExitCode != 0)
         {
-            FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
-            Arguments = $"port {containerName} {internalPort}",
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        
-        var pProc = System.Diagnostics.Process.Start(portProcess);
-        if (pProc == null) throw new Exception("Failed to get port mapping");
-        await pProc.WaitForExitAsync();
-        var portOutput = await pProc.StandardOutput.ReadToEndAsync();
-        // Output format: 0.0.0.0:32768
-        
-        int assignedPort = 0;
-        if (!string.IsNullOrEmpty(portOutput))
-        {
-            var parts = portOutput.Split(':');
-            if (parts.Length > 1) 
-            {
-                int.TryParse(parts.Last().Trim(), out assignedPort);
-            }
+            Console.WriteLine($"Docker Error: {error}");
+            throw new Exception($"Failed to start lab container: {error}");
         }
 
+        var containerId = output.Trim();
+
+        // 4. Update legacy tracking
         var instance = new LabInstance
         {
             UserId = userId,
             LabId = labId,
-            ContainerId = containerName, // storing name as ID for easier management
-            AssignedPort = assignedPort,
+            ContainerId = containerName,
+            AssignedPort = hostPort,
             Status = "Running",
             StartedAt = DateTime.UtcNow
         };
-
         await _labRepository.AddLabInstanceAsync(instance);
         await _labRepository.SaveChangesAsync();
+
+        // Duration priority: per-lab override → global config → 60 min fallback
+        var durationMinutes = lab.DurationMinutes ?? _defaultDurationMinutes;
+        var expiration = DateTime.UtcNow.AddMinutes(durationMinutes);
+
+        // 5. Update Secure ActiveLabInstance for CTF Whitelisting + Expiration
+        var activeLab = new ActiveLabInstance
+        {
+            UserId = userId,
+            LabId = labId,
+            ContainerId = containerName,
+            DockerNetworkName = networkName,
+            ContainerAlias = "targetlab",
+            Domain = "targetlab", // Internal DNS name inside the docker network
+            Port = internalPort,
+            ExternalPort = hostPort,
+            Expiration = expiration,
+            IsActive = true
+        };
+        _context.ActiveLabInstances.Add(activeLab);
+        await _context.SaveChangesAsync();
 
         return instance;
     }
 
     public async Task<bool> StopLabSessionAsync(int userId, int labId)
     {
-        var instance = await _labRepository.GetLabInstanceAsync(userId, labId);
-        if (instance == null) return false;
+        var existing = await _labRepository.GetLabInstanceAsync(userId, labId);
+        var activeLab = await _context.ActiveLabInstances.FirstOrDefaultAsync(l => l.UserId == userId && l.LabId == labId && l.IsActive);
+
+        var containerName = $"lab-{userId}-{labId}";
+        var networkName = $"lab-net-{userId}-{labId}";
 
         try
         {
+            // Stop/Remove container (--rm handles removal usually, but rm -f forces it)
             var stopInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
-                Arguments = $"rm -f {instance.ContainerId}",
+                Arguments = $"rm -f {containerName}",
                 CreateNoWindow = true,
                 UseShellExecute = false
             };
             System.Diagnostics.Process.Start(stopInfo)?.WaitForExit();
-        }
-        catch {}
 
-        instance.Status = "Stopped";
-        await _labRepository.DeleteLabInstanceAsync(instance); // Or keep history? Requirement implied isolation per session.
-        await _labRepository.SaveChangesAsync();
+            // Remove network
+            var netInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = @"C:\Program Files\Docker\Docker\resources\bin\docker.exe",
+                Arguments = $"network rm {networkName}",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            };
+            System.Diagnostics.Process.Start(netInfo)?.WaitForExit();
+        }
+        catch { }
+
+        // Clear tracking
+        if (existing != null)
+        {
+            existing.Status = "Stopped";
+            await _labRepository.DeleteLabInstanceAsync(existing);
+            await _labRepository.SaveChangesAsync();
+        }
+
+        if (activeLab != null)
+        {
+            activeLab.IsActive = false;
+            await _context.SaveChangesAsync();
+        }
+
         return true;
     }
 
     public async Task<List<LabInstance>> GetActiveLabSessionsAsync(int userId)
     {
         return await _labRepository.GetActiveLabInstancesAsync(userId);
+    }
+
+    public async Task<object?> GetLabStatusAsync(int userId, int labId)
+    {
+        var activeLab = await _context.ActiveLabInstances
+            .FirstOrDefaultAsync(l => l.UserId == userId && l.LabId == labId && l.IsActive);
+
+        if (activeLab == null || activeLab.Expiration <= DateTime.UtcNow)
+        {
+            return new { IsRunning = false };
+        }
+
+        return new
+        {
+            isRunning = true,
+            containerAlias = activeLab.ContainerAlias,
+            // Force UTC kind so JSON serializer appends 'Z' → JavaScript parses as UTC correctly
+            expiresAt = DateTime.SpecifyKind(activeLab.Expiration, DateTimeKind.Utc),
+            domain = _publicHostname, // External-facing hostname from Server:PublicAddresses config
+            port = activeLab.ExternalPort, // Return host port to user
+            containerId = activeLab.ContainerId
+        };
+    }
+
+    private int GetFreePort()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
+
+    public async Task<Lab?> GetLabBySlugAsync(string slug)
+    {
+        return await _labRepository.GetBySlugAsync(slug);
     }
 }
 

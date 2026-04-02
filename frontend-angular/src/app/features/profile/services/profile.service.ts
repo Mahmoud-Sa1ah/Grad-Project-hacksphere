@@ -49,4 +49,8 @@ export class ProfileService {
     uploadDomainProof(formData: FormData): Observable<any> {
         return this.http.post(`${this.apiUrl}/domain/upload`, formData);
     }
+
+    deleteDomain(id: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/domain/${id}`);
+    }
 }

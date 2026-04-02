@@ -1,0 +1,91 @@
+<div class="usage-widget" *ngIf="stats">
+  <!-- Plan Header -->
+  <div class="plan-header">
+    <div class="plan-info">
+      <span class="plan-badge" [class]="'plan-' + stats.planName.toLowerCase().replace(' ', '-')">
+        {{ stats.planName }}
+      </span>
+      <span class="plan-price" *ngIf="stats.priceMonthly > 0">${{ stats.priceMonthly }}/mo</span>
+      <span class="plan-price free" *ngIf="stats.priceMonthly === 0">Free</span>
+    </div>
+    <a routerLink="/plans" class="upgrade-btn">Upgrade ↑</a>
+  </div>
+
+  <!-- Warning banners -->
+  <div class="limit-warning" *ngIf="stats.isDailyLimitExceeded">
+    ⚠️ Daily limit reached. Resets tomorrow midnight UTC. <a routerLink="/plans">Upgrade</a>
+  </div>
+  <div class="limit-warning" *ngIf="stats.isMonthlyLimitExceeded && !stats.isDailyLimitExceeded">
+    ⚠️ Monthly limit reached. <a routerLink="/plans">Upgrade your plan</a>
+  </div>
+
+  <!-- Usage Bars -->
+  <div class="usage-bars">
+    <!-- Daily -->
+    <div class="usage-item">
+      <div class="usage-label">
+        <span>Today's Requests</span>
+        <span class="usage-count">{{ stats.dailyRequests }} / {{ stats.dailyLimit === -1 ? '∞' : stats.dailyLimit
+          }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="stats.dailyLimit === -1 ? 5 : stats.dailyUsagePercent"
+          [class.warning]="stats.dailyUsagePercent >= 75" [class.danger]="stats.dailyUsagePercent >= 95">
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly -->
+    <div class="usage-item">
+      <div class="usage-label">
+        <span>Monthly Requests</span>
+        <span class="usage-count">{{ stats.monthlyRequests }} / {{ stats.monthlyLimit === -1 ? '∞' : stats.monthlyLimit
+          }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="stats.monthlyLimit === -1 ? 5 : stats.monthlyUsagePercent"
+          [class.warning]="stats.monthlyUsagePercent >= 75" [class.danger]="stats.monthlyUsagePercent >= 95">
+        </div>
+      </div>
+    </div>
+
+    <!-- Token Budget -->
+    <div class="usage-item">
+      <div class="usage-label">
+        <span>Token Budget</span>
+        <span class="usage-count">{{ formatTokens(stats.tokensThisMonth) }} / {{ stats.monthlyTokenBudget === -1 ? '∞' :
+          formatTokens(stats.monthlyTokenBudget) }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="stats.monthlyTokenBudget === -1 ? 5 : tokenPercent"
+          [class.warning]="tokenPercent >= 75" [class.danger]="tokenPercent >= 95">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost Tracker -->
+  <div class="cost-row" *ngIf="stats.costThisMonth > 0">
+    <span class="cost-label">API Cost This Month</span>
+    <span class="cost-value">${{ stats.costThisMonth.toFixed(4) }}</span>
+  </div>
+
+  <!-- Next Reset -->
+  <div class="rate-limits">
+    <span>🔄 Resets: {{ stats.nextResetDate | date:'MMM d' }}</span>
+    <span>📅 Billing: {{ stats.billingCycleStart | date:'MMM d' }}</span>
+  </div>
+</div>
+
+<div class="usage-widget-loading" *ngIf="!stats && !error">
+  <div class="skeleton-line"></div>
+  <div class="skeleton-line short"></div>
+  <div class="skeleton-bar"></div>
+  <div class="skeleton-bar"></div>
+  <div class="skeleton-bar"></div>
+</div>
+
+<div class="usage-widget-error" *ngIf="error">
+  <span>⚠️ Could not load usage data</span>
+  <button (click)="retry()" class="retry-btn">Retry</button>
+</div>

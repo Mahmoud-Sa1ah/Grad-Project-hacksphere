@@ -9,6 +9,13 @@ export interface User {
     completedRooms?: number;
     points?: number;
     streak?: number;
+    isFirstTimeUser?: boolean;
+    githubUrl?: string;
+    twitterUrl?: string;
+    linkedinUrl?: string;
+    websiteUrl?: string;
+    followerCount?: number;
+    followingCount?: number;
 }
 
 export interface AuthState {

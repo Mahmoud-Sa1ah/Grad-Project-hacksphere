@@ -204,7 +204,7 @@
                     </h2>
                 </div>
                 <div class="space-y-3">
-                    <div *ngFor="let scan of data?.activeScans" [routerLink]="['/tools', scan.toolId]"
+                    <div *ngFor="let scan of data?.activeScans" [routerLink]="['/tools', scan.toolSlug]"
                         [queryParams]="{scanId: scan.scanId}"
                         class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl border border-gray-100 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group">
                         <div class="flex items-center gap-4">
@@ -316,6 +316,151 @@
                 <ng-template #noActivity>
                     <div class="text-center py-8 text-gray-600 dark:text-gray-400 text-sm">No recent activity</div>
                 </ng-template>
+            </div>
+        </div>
+    </div>
+    <!-- AI Usage Monitor Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10 animate-fade-in-up" style="animation-delay: 0.35s;">
+        <!-- AI Usage — Live Data -->
+        <div class="lg:col-span-1">
+            <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-5 border shadow-xl hover:shadow-2xl transition-all duration-300 h-full flex flex-col justify-between"
+                [ngClass]="isLimitExceeded ? 'border-red-400 dark:border-red-600' : isNearLimit ? 'border-amber-400 dark:border-amber-600' : 'border-purple-200/50 dark:border-purple-700/30'">
+
+                <!-- Loading state -->
+                <div *ngIf="usageLoading" class="animate-pulse space-y-3">
+                    <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+                    <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-full"></div>
+                    <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+                </div>
+
+                <!-- Live data -->
+                <div *ngIf="!usageLoading && usageStats">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <ng-icon name="lucideZap" size="18" class="text-electric-purple"></ng-icon>
+                            AI Usage
+                        </h2>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full"
+                            [ngClass]="usageStats.planName === 'Free' ? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300' : 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300'">
+                            {{ usageStats.planName }}
+                        </span>
+                    </div>
+
+                    <!-- Daily requests -->
+                    <div class="mb-3">
+                        <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                            <span>Daily Requests</span>
+                            <span class="font-semibold"
+                                [ngClass]="isLimitExceeded ? 'text-red-500' : isNearLimit ? 'text-amber-500' : 'text-gray-700 dark:text-gray-200'">
+                                {{ usageStats.dailyRequests }} / {{ usageStats.dailyLimit === -1 ? '∞' :
+                                usageStats.dailyLimit }}
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2"
+                            *ngIf="usageStats.dailyLimit > 0">
+                            <div class="h-2 rounded-full transition-all duration-500"
+                                [ngClass]="usageStats.dailyUsagePercent >= 100 ? 'bg-red-500' : usageStats.dailyUsagePercent >= 80 ? 'bg-amber-500' : 'bg-purple-500'"
+                                [style.width.%]="Math.min(usageStats.dailyUsagePercent, 100)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly requests -->
+                    <div class="mb-3">
+                        <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                            <span>Monthly Requests</span>
+                            <span class="font-semibold"
+                                [ngClass]="usageStats.isMonthlyLimitExceeded ? 'text-red-500' : usageStats.monthlyUsagePercent >= 80 ? 'text-amber-500' : 'text-gray-700 dark:text-gray-200'">
+                                {{ usageStats.monthlyRequests }} / {{ usageStats.monthlyLimit === -1 ? '∞' :
+                                usageStats.monthlyLimit }}
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2"
+                            *ngIf="usageStats.monthlyLimit > 0">
+                            <div class="h-2 rounded-full transition-all duration-500"
+                                [ngClass]="usageStats.monthlyUsagePercent >= 100 ? 'bg-red-500' : usageStats.monthlyUsagePercent >= 80 ? 'bg-amber-500' : 'bg-purple-500'"
+                                [style.width.%]="Math.min(usageStats.monthlyUsagePercent, 100)"></div>
+                        </div>
+                    </div>
+
+                    <!-- Warning: near limit -->
+                    <div *ngIf="isNearLimit && !isLimitExceeded"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 mb-3">
+                        <ng-icon name="lucideTriangleAlert" size="14" class="text-amber-500 shrink-0"></ng-icon>
+                        <span class="text-xs text-amber-700 dark:text-amber-300">You're running low on AI
+                            requests!</span>
+                    </div>
+
+                    <!-- Exceeded -->
+                    <div *ngIf="isLimitExceeded"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/50 mb-3">
+                        <ng-icon name="lucideTriangleAlert" size="14" class="text-red-500 shrink-0"></ng-icon>
+                        <span class="text-xs text-red-700 dark:text-red-300">AI limit reached. Upgrade to
+                            continue.</span>
+                    </div>
+                </div>
+
+                <a routerLink="/plans"
+                    class="w-full text-center text-sm font-semibold px-4 py-2.5 rounded-xl shadow hover:opacity-90 transition-opacity"
+                    [ngClass]="isLimitExceeded ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white' : 'bg-gradient-to-r from-violet-500 to-purple-600 text-white'">
+                    {{ isLimitExceeded ? 'Upgrade Now →' : 'View Plans & Usage →' }}
+                </a>
+            </div>
+        </div>
+
+
+        <!-- AI Quick Actions + Info -->
+        <div class="lg:col-span-2">
+            <div
+                class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl rounded-2xl p-5 border border-purple-200/50 dark:border-purple-700/30 shadow-xl hover:shadow-2xl transition-all duration-300 h-full">
+                <h2 class="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                    <ng-icon name="lucideShield" size="18" class="text-electric-purple"></ng-icon>
+                    AI Security Assistant
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <a routerLink="/ai-assistant"
+                        class="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border border-purple-200/50 dark:border-purple-700/30 hover:shadow-md transition-all duration-200 group cursor-pointer">
+                        <div
+                            class="p-2 bg-purple-100 dark:bg-purple-900/50 rounded-lg group-hover:scale-110 transition-transform">
+                            <ng-icon name="lucideZap" size="20" class="text-electric-purple"></ng-icon>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-900 dark:text-white">Chat with AI</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Ask security questions</p>
+                        </div>
+                    </a>
+                    <a routerLink="/reports"
+                        class="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-sky-50 to-blue-50 dark:from-sky-900/20 dark:to-blue-900/20 border border-sky-200/50 dark:border-sky-700/30 hover:shadow-md transition-all duration-200 group cursor-pointer">
+                        <div
+                            class="p-2 bg-sky-100 dark:bg-sky-900/50 rounded-lg group-hover:scale-110 transition-transform">
+                            <ng-icon name="lucideActivity" size="20" class="text-sky-500"></ng-icon>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-900 dark:text-white">Analyze Report</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">AI-powered scan analysis</p>
+                        </div>
+                    </a>
+                    <a routerLink="/plans"
+                        class="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200/50 dark:border-amber-700/30 hover:shadow-md transition-all duration-200 group cursor-pointer">
+                        <div
+                            class="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-lg group-hover:scale-110 transition-transform">
+                            <ng-icon name="lucideShield" size="20" class="text-amber-500"></ng-icon>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-900 dark:text-white">View Plans</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Upgrade for more capacity</p>
+                        </div>
+                    </a>
+                    <div
+                        class="flex items-center gap-3 p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200/50 dark:border-green-700/30">
+                        <div class="p-2 bg-green-100 dark:bg-green-900/50 rounded-lg">
+                            <ng-icon name="lucideRadio" size="20" class="text-green-500"></ng-icon>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm text-gray-900 dark:text-white">AI Powered</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">HachSphere Flash — Always on</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

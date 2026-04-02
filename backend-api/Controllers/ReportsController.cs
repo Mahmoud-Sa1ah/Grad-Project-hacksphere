@@ -68,12 +68,12 @@ public class ReportsController : ControllerBase
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
         var result = await _reportService.DeleteReportAsync(id, userId);
-        
+
         if (!result)
         {
             return NotFound();
         }
-        
+
         return NoContent();
     }
 }

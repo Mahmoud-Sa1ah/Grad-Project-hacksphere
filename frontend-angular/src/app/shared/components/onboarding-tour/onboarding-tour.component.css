@@ -1,0 +1,261 @@
+/* ═══════════════════════════════════════════════════════ */
+/*  ONBOARDING TOUR — Invincible Premium Theme           */
+/* ═══════════════════════════════════════════════════════ */
+
+/* Root overlay container */
+.onboarding-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999998;
+    pointer-events: none;
+    /* Allow clicks through the overlay itself */
+    overflow: hidden;
+}
+
+/* Spotlight cutout — THIS IS THE DIMMER + THE HOLE */
+.spotlight-cutout {
+    position: absolute;
+    z-index: 9999999;
+    border-radius: 12px;
+    box-sizing: border-box;
+    /* Use a massive box-shadow to dim the rest of the screen */
+    box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.8);
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    pointer-events: none;
+}
+
+/* ─── Premium Glassmorphism Bubble ─── */
+.tour-bubble {
+    position: absolute;
+    z-index: 10000000;
+    width: 360px;
+    background: linear-gradient(135deg,
+            rgba(30, 41, 59, 0.98) 0%,
+            rgba(15, 23, 42, 0.95) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 18px;
+    padding: 0;
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    animation: bubbleEnter 0.6s cubic-bezier(0.19, 1, 0.22, 1) both;
+    pointer-events: all;
+    isolation: isolate;
+}
+
+@keyframes bubbleEnter {
+    0% {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Arrow indicator */
+.tour-bubble::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    border: inherit;
+    transform: rotate(45deg);
+    z-index: -1;
+}
+
+.arrow-top::after {
+    top: -9px;
+    left: 50%;
+    margin-left: -8px;
+    border-right: none !important;
+    border-bottom: none !important;
+}
+
+.arrow-bottom::after {
+    bottom: -9px;
+    left: 50%;
+    margin-left: -8px;
+    border-left: none !important;
+    border-top: none !important;
+}
+
+/* ─── Header ─── */
+.bubble-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 20px 14px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.ai-icon-wrapper {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(56, 189, 248, 0.15);
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.ai-icon {
+    width: 24px;
+    height: 24px;
+    color: #38bdf8;
+    filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.5));
+}
+
+.bubble-title-area {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.bubble-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+}
+
+.step-badge {
+    font-size: 11px;
+    color: #38bdf8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* ─── Progress Bar ─── */
+.progress-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    margin: 0 20px;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    transition: width 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+/* ─── Body / Typed Text ─── */
+.bubble-body {
+    padding: 18px 20px;
+    min-height: 80px;
+}
+
+.typed-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #e2e8f0;
+    margin: 0;
+}
+
+.cursor {
+    display: inline-block;
+    color: #38bdf8;
+    font-weight: 700;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ─── Step Dots ─── */
+.step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 20px 10px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.dot.active {
+    width: 20px;
+    border-radius: 4px;
+    background: #38bdf8;
+}
+
+/* ─── Actions ─── */
+.bubble-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.btn-dismiss {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-dismiss:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #f1f5f9;
+}
+
+.btn-next {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: none;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.btn-next:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.btn-finish {
+    background: #10b981;
+    color: #fff;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 480px) {
+    .tour-bubble {
+        width: calc(100vw - 32px);
+        left: 16px !important;
+    }
+}

@@ -1,12 +1,14 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { ToolService } from '../tool.service';
 import { SignalRService } from '../../../core/services/signalr.service';
 import { ReportService } from '../../reports/report.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { OnboardingService, OnboardingStep } from '../../../core/services/onboarding.service';
+import { OnboardingTourComponent } from '../../../shared/components/onboarding-tour/onboarding-tour.component';
 import { Tool } from '../../../core/models/tool.model';
 import { ToolConfig, TOOL_CONFIGS, DEFAULT_CONFIG } from '../../../core/models/tool-config.model';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -34,7 +36,7 @@ import {
 @Component({
   selector: 'app-tool-console',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgIconComponent],
+  imports: [CommonModule, FormsModule, NgIconComponent, RouterLink, OnboardingTourComponent],
   templateUrl: './tool-console.component.html',
   styleUrl: './tool-console.component.css',
   viewProviders: [provideIcons({
@@ -64,8 +66,9 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
   tool: Tool | null = null;
   config: ToolConfig = DEFAULT_CONFIG;
   target = '';
-  attackType = 'quick';
-  customArgs = '';
+  scanMode: 'Safe' | 'Verified' = 'Safe';
+  scanProfile = 'Default';
+  availableProfiles: string[] = ['Default', 'Basic'];
   loading = false;
   currentScanId: number | null = null;
   output: string[] = [];
@@ -73,20 +76,25 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
   aiSummary = '';
   aiNextSteps = '';
   isConsoleExpanded = false;
+  scopeValidationMessage = '';
+  scopeValidationStatus: 'pending' | 'valid' | 'invalid' = 'pending';
   private isNearBottom = true;
 
   stats = [
-    { label: "Module Type", value: "Primary", iconName: "lucideShield", color: "text-blue-500", bg: "bg-blue-50" },
-    { label: "Payloads", value: "0+", iconName: "lucideSearch", color: "text-cyan-500", bg: "bg-cyan-50" },
+    { label: "Mode", value: "Safe", iconName: "lucideShield", color: "text-green-500", bg: "bg-green-50" },
+    { label: "Profile", value: "Default", iconName: "lucideSearch", color: "text-cyan-500", bg: "bg-cyan-50" },
     { label: "Status", value: "Active", iconName: "lucideEye", color: "text-green-500", bg: "bg-green-50" },
-    { label: "Access", value: "Root", iconName: "lucideLock", color: "text-purple-500", bg: "bg-purple-50" },
+    { label: "Security", value: "Hardened", iconName: "lucideLock", color: "text-purple-500", bg: "bg-purple-50" },
   ];
 
-  toolVersion = '';
-  localFilePath = '';
   userRole = '';
   isPro = false;
   isAdmin = false;
+
+  // Onboarding tour
+  showOnboarding = false;
+  onboardingSteps: OnboardingStep[] = [];
+  onboardingWelcome = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -95,7 +103,8 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
     private signalRService: SignalRService,
     private toastr: ToastrService,
     private reportService: ReportService,
-    private authService: AuthService
+    private authService: AuthService,
+    private onboardingService: OnboardingService
   ) { }
 
   ngOnInit() {
@@ -108,10 +117,9 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
     });
 
     this.route.paramMap.subscribe(params => {
-      const id = params.get('id');
-      if (id) {
-        this.toolId = +id;
-        this.loadTool();
+      const slug = params.get('slug');
+      if (slug) {
+        this.loadTool(slug);
 
         // check for scanId
         this.route.queryParams.subscribe(qParams => {
@@ -129,11 +137,15 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
   resumeScan() {
     if (!this.currentScanId) return;
     this.loading = true;
+
+    // Join the scan group to receive output for this specific scan
+    this.signalRService.joinScanGroup(this.currentScanId);
+
     this.toolService.getScanDetails(this.currentScanId).subscribe({
       next: (scan) => {
         if (scan) {
           this.target = scan.target;
-          this.customArgs = scan.arguments || '';
+          this.scanProfile = scan.argumentsProfile || 'Default';
           if (scan.rawOutput) {
             this.output = scan.rawOutput.split('\n');
           } else {
@@ -149,7 +161,7 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
           setTimeout(() => this.scrollToBottom(true), 100);
         }
       },
-      error: (err) => {
+      error: () => {
         this.toastr.error('Failed to load scan details');
         this.loading = false;
       }
@@ -169,7 +181,10 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   ngOnDestroy() {
-    // Clean up if needed
+    // Leave the scan group when navigating away
+    if (this.currentScanId) {
+      this.signalRService.leaveScanGroup(this.currentScanId);
+    }
   }
 
   setupSignalR() {
@@ -190,37 +205,83 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
     });
   }
 
-  loadTool() {
-    if (!this.toolId) return;
+  loadTool(slug: string) {
+    this.loading = true;
 
-    this.toolService.getTool(this.toolId).subscribe({
+    this.toolService.getTool(slug).subscribe({
       next: (tool) => {
         this.tool = tool;
+        this.toolId = tool.toolId;
         this.updateConfig(tool.category);
+        this.checkOnboarding(tool.toolName);
+        this.loading = false;
       },
-      error: (err) => {
-        console.error('Failed to load tool', err);
+      error: () => {
+        console.error('Failed to load tool');
         this.toastr.error('Failed to load tool details');
         this.router.navigate(['/tools']);
+        this.loading = false;
       }
     });
   }
 
+  private checkOnboarding(toolName: string): void {
+    if (this.onboardingService.hasSeenTour(toolName)) return;
+
+    this.onboardingService.getOnboardingData(toolName).subscribe({
+      next: (data) => {
+        this.onboardingSteps = data.steps;
+        this.onboardingWelcome = data.welcomeText;
+        // Give the tool console time to stabilize before starting the tour
+        setTimeout(() => {
+          this.showOnboarding = true;
+        }, 1200);
+      },
+      error: () => {
+        // Silently ignore — no onboarding data for this tool
+      }
+    });
+  }
+
+  startOnboardingManual(): void {
+    if (this.tool) {
+      this.onboardingService.getOnboardingData(this.tool.toolName).subscribe({
+        next: (data) => {
+          this.onboardingSteps = data.steps;
+          this.onboardingWelcome = data.welcomeText;
+          this.showOnboarding = false; // Trigger reset
+          setTimeout(() => {
+            this.showOnboarding = true;
+          }, 100);
+          this.toastr.info('Restarting guided tour...', 'Onboarding');
+        }
+      });
+    }
+  }
+
+  onTourComplete(): void {
+    this.showOnboarding = false;
+    if (this.tool) {
+      this.onboardingService.markTourSeen(this.tool.toolName);
+    }
+  }
+
   updateConfig(category: string) {
     if (category.includes("Web")) this.config = TOOL_CONFIGS["Web Security"];
-    else if (category.includes("Network") || category.includes("Port")) this.config = TOOL_CONFIGS["Network"];
-    else if (category.includes("Exploit")) this.config = TOOL_CONFIGS["Exploitation"];
-    else if (category.includes("Password") || category.includes("Brute")) this.config = TOOL_CONFIGS["Password"];
-    else if (category.includes("Wireless")) this.config = TOOL_CONFIGS["Wireless"];
-    else if (category.includes("Crypto")) this.config = TOOL_CONFIGS["Cryptography"];
+    else if (category.includes("Network")) this.config = TOOL_CONFIGS["Network"];
+    else if (category.includes("Recon")) this.config = TOOL_CONFIGS["Reconnaissance"];
+    else if (category.includes("Auth") || category.includes("Crypto")) this.config = TOOL_CONFIGS["Auth & Crypto"];
+    else if (category.includes("File")) this.config = TOOL_CONFIGS["File Analysis"];
+    else if (category.includes("API")) this.config = TOOL_CONFIGS["API Security"];
+    else if (category.includes("DevSec")) this.config = TOOL_CONFIGS["DevSecOps"];
     else this.config = DEFAULT_CONFIG;
 
     // Update stats dynamically
     this.stats = [
-      { label: "Module Type", value: "Primary", iconName: "lucideShield", color: this.config.color, bg: this.config.bg },
-      { label: "Payloads", value: this.config.payloads.length + "+", iconName: "lucideSearch", color: "text-cyan-500", bg: "bg-cyan-50" },
+      { label: "Mode", value: this.scanMode, iconName: "lucideShield", color: this.config.color, bg: this.config.bg },
+      { label: "Profile", value: this.scanProfile, iconName: "lucideSearch", color: "text-cyan-500", bg: "bg-cyan-50" },
       { label: "Status", value: "Active", iconName: "lucideEye", color: "text-green-500", bg: "bg-green-50" },
-      { label: "Access", value: "Root", iconName: "lucideLock", color: "text-purple-500", bg: "bg-purple-50" },
+      { label: "Security", value: "Hardened", iconName: "lucideLock", color: "text-purple-500", bg: "bg-purple-50" },
     ];
   }
 
@@ -241,17 +302,26 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
 
     if (!this.toolId || !this.tool) return;
 
+    // ffuf requires 'FUZZ' keyword in target URL
+    if (this.tool.toolName === 'ffuf' && !this.target.includes('FUZZ')) {
+      this.toastr.error('ffuf requires the FUZZ keyword in your target URL (e.g., http://target.com/FUZZ)');
+      this.output.push('ERROR: Target URL must contain the FUZZ keyword for ffuf to know where to inject wordlist entries.');
+      return;
+    }
+
     // Strict Domain Verification Check
     if (this.tool.requiresDomainVerification) {
       const targetStr = this.target.toLowerCase().trim();
 
-      // 1. Identify if it's a lab port (local ports 32000-65535)
-      const isLabPort = /localhost:\d+/.test(targetStr) || /127\.0\.0\.1:\d+/.test(targetStr);
+      // Check if target has a port — could be a lab (localhost, server IP, or domain)
+      // The backend ScopeValidationService handles full validation (server self-recognition,
+      // ActiveLabInstances lookup, etc.) so we just need to let port-based targets through.
       const portMatch = targetStr.match(/:(\d+)/);
       const port = portMatch ? parseInt(portMatch[1]) : 0;
-      const isLikelyLabPort = isLabPort && port >= 32000;
+      const isPotentialLab = port >= 1024;
 
-      if (isLikelyLabPort) {
+      if (isPotentialLab) {
+        // Let the backend decide — it checks server addresses + ActiveLabInstances
         this.proceedWithLaunch();
       } else {
         // 2. Check domain verification via backend
@@ -264,7 +334,7 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
               this.output.push(`SECURITY ALERT: ${this.target} is not a verified domain or active lab.`);
             }
           },
-          error: (err) => {
+          error: () => {
             this.toastr.error('Verification service error. Please try again.');
           }
         });
@@ -276,40 +346,39 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
 
   private proceedWithLaunch() {
     this.loading = true;
-    this.output = ['Initializing tool execution...', 'Connecting to launcher service...', '----------------------------------------'];
+    this.output = [
+      `Initializing ${this.tool?.toolName} in ${this.scanMode} Mode...`,
+      `Profile: ${this.scanProfile}`,
+      'Validating scope and permissions...',
+      '----------------------------------------'
+    ];
     setTimeout(() => this.scrollToBottom(true), 0);
-
-    let toolArgs = '';
-    if (this.attackType === 'quick') {
-      toolArgs = '';
-    } else {
-      toolArgs = this.customArgs;
-    }
 
     const request: any = {
       toolId: this.toolId,
       target: this.target.trim(),
-      arguments: toolArgs.trim() || undefined
+      scanMode: this.scanMode,
+      scanProfile: this.scanProfile
     };
-
-    if (this.isPro && this.toolVersion) {
-      request.toolVersion = this.toolVersion;
-    }
-    if (this.isPro && this.localFilePath) {
-      request.localFilePath = this.localFilePath;
-    }
 
     this.toolService.scanTool(request).subscribe({
       next: (res: any) => {
         if (res && res.scanId) {
           this.currentScanId = res.scanId;
+          // Join the scan-specific SignalR group to receive output
+          this.signalRService.joinScanGroup(res.scanId);
         }
+        this.scopeValidationMessage = 'Target validated. Scan launched.';
+        this.scopeValidationStatus = 'valid';
         this.toastr.success('Operation launched successfully!');
       },
       error: (err) => {
         this.loading = false;
-        this.toastr.error(err.error?.message || 'Failed to launch tool');
-        this.output.push(`ERROR: ${err.error?.message || 'Failed to launch tool'}`);
+        const errorMsg = err.error?.message || err.error || 'Failed to launch tool';
+        this.scopeValidationMessage = errorMsg;
+        this.scopeValidationStatus = 'invalid';
+        this.toastr.error(errorMsg);
+        this.output.push(`BLOCKED: ${errorMsg}`);
       }
     });
   }
@@ -328,16 +397,39 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
         window.URL.revokeObjectURL(url);
         this.toastr.success('Report downloaded successfully');
       },
-      error: (err) => {
+      error: () => {
         this.toastr.error('Failed to download report');
       }
     });
   }
 
   handleStop() {
-    // Implement stop functionality if API supports it
-    this.toastr.info('Stop functionality not fully implemented yet');
-    this.loading = false; // Force stop UI
+    if (this.currentScanId) {
+      this.toolService.stopScan(this.currentScanId).subscribe({
+        next: () => {
+          this.toastr.info('Scan stopped.');
+          this.loading = false;
+        },
+        error: () => {
+          this.toastr.error('Failed to stop scan.');
+        }
+      });
+    } else {
+      this.loading = false;
+    }
+  }
+
+  onScanModeChange(mode: 'Safe' | 'Verified') {
+    this.scanMode = mode;
+    this.scopeValidationMessage = '';
+    this.scopeValidationStatus = 'pending';
+    // Reset to basic profiles when switching
+    if (mode === 'Safe') {
+      this.availableProfiles = ['Default', 'Basic'];
+    } else {
+      this.availableProfiles = ['Default', 'Basic', 'Deep'];
+    }
+    this.scanProfile = 'Default';
   }
 
   toggleConsole() {
@@ -349,5 +441,12 @@ export class ToolConsoleComponent implements OnInit, OnDestroy, AfterViewChecked
 
   goBack() {
     this.router.navigate(['/tools']);
+  }
+
+  getTargetPlaceholder(): string {
+    if (this.tool?.toolName === 'ffuf') {
+      return 'http://target.com/FUZZ';
+    }
+    return this.config.placeholder;
   }
 }

@@ -62,7 +62,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto?> RegisterAsync(RegisterDto registerDto)
     {
-        if (await _userRepository.GetByEmailOrUsernameAsync(registerDto.Email) != null || 
+        if (await _userRepository.GetByEmailOrUsernameAsync(registerDto.Email) != null ||
             await _userRepository.GetByUsernameAsync(registerDto.Name) != null)
         {
             return null;
@@ -152,7 +152,7 @@ public class AuthService : IAuthService
 
         var key = KeyGeneration.GenerateRandomKey(20);
         var secret = Base32Encoding.ToString(key);
-        
+
         user.TwoFactorSecret = secret;
         await _userRepository.UpdateAsync(user);
         await _userRepository.SaveChangesAsync();
@@ -168,7 +168,7 @@ public class AuthService : IAuthService
         var cleanCode = code.Replace(" ", "").Trim();
         var secretBytes = Base32Encoding.ToBytes(user.TwoFactorSecret);
         var totp = new Totp(secretBytes);
-        
+
         if (totp.VerifyTotp(cleanCode, out _, new VerificationWindow(2, 2)))
         {
             user.IsTwoFactorEnabled = true;

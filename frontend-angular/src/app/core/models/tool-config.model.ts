@@ -3,7 +3,6 @@ export interface ToolConfig {
     color: string;
     bg: string;
     placeholder: string;
-    payloads: string[];
     kbWhatIs: string;
     kbPrevention: string[];
 }
@@ -13,8 +12,7 @@ export const TOOL_CONFIGS: Record<string, ToolConfig> = {
         iconName: "lucideGlobe",
         color: "text-blue-500",
         bg: "bg-blue-50",
-        placeholder: "https://example.com/vulnerable-page.php?id=1",
-        payloads: ["' OR '1'='1", "<script>alert(1)</script>", "../../../etc/passwd", "admin' --"],
+        placeholder: "https://example.com or scanme.nmap.org",
         kbWhatIs: "Web Security tools analyze web applications for vulnerabilities like SQL Injection, XSS, and more.",
         kbPrevention: [
             "Validate and sanitize all user inputs",
@@ -27,9 +25,8 @@ export const TOOL_CONFIGS: Record<string, ToolConfig> = {
         iconName: "lucideActivity",
         color: "text-green-500",
         bg: "bg-green-50",
-        placeholder: "192.168.1.1 or 10.0.0.0/24",
-        payloads: ["-sV -p-", "-A -T4", "--script vuln", "-sn"],
-        kbWhatIs: "Network tools scan for open ports, active hosts, and service versions.",
+        placeholder: "example.com or scanme.nmap.org",
+        kbWhatIs: "Network tools scan for open ports, active hosts, DNS records, and SSL/TLS configurations.",
         kbPrevention: [
             "Close unnecessary ports and services",
             "Implement strict firewall rules",
@@ -37,60 +34,69 @@ export const TOOL_CONFIGS: Record<string, ToolConfig> = {
             "Use IDS/IPS for monitoring"
         ]
     },
-    "Exploitation": {
-        iconName: "lucideZap",
-        color: "text-red-500",
-        bg: "bg-red-50",
-        placeholder: "Target IP: 192.168.1.10 or RHOSTS",
-        payloads: ["windows/meterpreter/reverse_tcp", "linux/x64/shell_reverse_tcp", "use exploit/multi/handler", "check"],
-        kbWhatIs: "Exploitation tools are used to verify if a vulnerability is actually exploitable.",
+    "Reconnaissance": {
+        iconName: "lucideSearch",
+        color: "text-cyan-500",
+        bg: "bg-cyan-50",
+        placeholder: "example.com",
+        kbWhatIs: "Reconnaissance tools discover subdomains, email addresses, and attack surface information passively.",
         kbPrevention: [
-            "Patch systems immediately upon release",
-            "Run services with least privilege",
-            "Enable Data Execution Prevention (DEP)",
-            "Use Endpoint Detection and Response (EDR)"
+            "Minimize exposed services and metadata",
+            "Use SPF, DKIM, and DMARC for email security",
+            "Monitor for subdomain takeover risks",
+            "Remove unnecessary DNS records"
         ]
     },
-    "Password": {
-        iconName: "lucideHash",
-        color: "text-yellow-500",
-        bg: "bg-yellow-50",
-        placeholder: "/path/to/hash.txt or target_user",
-        payloads: ["--wordlist=rockyou.txt", "--format=md5", "--incremental", "hydra -l admin -P pass.txt"],
-        kbWhatIs: "Password and Brute Force tools test the strength of credentials.",
-        kbPrevention: [
-            "Enforce strong, complex password policies",
-            "Implement Multi-Factor Authentication (MFA)",
-            "Use account lockout policies",
-            "Monitor for repeated login failures"
-        ]
-    },
-    "Wireless": {
-        iconName: "lucideWifi",
-        color: "text-purple-500",
-        bg: "bg-purple-50",
-        placeholder: "Interface: wlan0mon or BSSID",
-        payloads: ["--deauth 10", "--channel 6", "--bssid 00:11:22:33:44:55", "capture.cap"],
-        kbWhatIs: "Wireless tools audit WiFi security. They can capture handshakes, inject packets, and test WPA/WPA2 encryption.",
-        kbPrevention: [
-            "Use WPA3 encryption where possible",
-            "Disable WPS (WiFi Protected Setup)",
-            "Isolate Guest networks",
-            "Monitor for Rogue Access Points"
-        ]
-    },
-    "Cryptography": {
+    "Auth & Crypto": {
         iconName: "lucideKey",
         color: "text-indigo-500",
         bg: "bg-indigo-50",
-        placeholder: "Hash or Encrypted String",
-        payloads: ["base64 decode", "rot13", "detect-hash", "verify-sig"],
-        kbWhatIs: "Cryptography tools analyze encryption, hashes, and signatures.",
+        placeholder: "JWT token, hash file, or cipher text",
+        kbWhatIs: "Auth & Crypto tools analyze password hashes, JWT tokens, and cryptographic implementations.",
         kbPrevention: [
             "Use strong, modern algorithms (AES-256, RSA-2048+)",
             "Never roll your own crypto",
             "Securely manage encryption keys",
-            "Salt hashes properly"
+            "Salt and hash passwords properly"
+        ]
+    },
+    "File Analysis": {
+        iconName: "lucideEye",
+        color: "text-purple-500",
+        bg: "bg-purple-50",
+        placeholder: "Upload a file for analysis",
+        kbWhatIs: "File Analysis tools extract metadata, check file signatures, analyze binary entropy, and inspect PE headers.",
+        kbPrevention: [
+            "Validate file types on upload",
+            "Strip metadata from user-uploaded files",
+            "Scan uploaded files for malware",
+            "Enforce file size limits"
+        ]
+    },
+    "API Security": {
+        iconName: "lucideDatabase",
+        color: "text-orange-500",
+        bg: "bg-orange-50",
+        placeholder: "https://api.example.com/graphql",
+        kbWhatIs: "API Security tools validate OpenAPI specs, check GraphQL introspection, and test for common API vulnerabilities.",
+        kbPrevention: [
+            "Disable introspection in production",
+            "Implement rate limiting on all endpoints",
+            "Validate input schemas strictly",
+            "Use authentication on all API routes"
+        ]
+    },
+    "DevSecOps": {
+        iconName: "lucideShield",
+        color: "text-red-500",
+        bg: "bg-red-50",
+        placeholder: "Docker image name (e.g. nginx:latest)",
+        kbWhatIs: "DevSecOps tools scan container images for known vulnerabilities and security misconfigurations.",
+        kbPrevention: [
+            "Scan images before deployment",
+            "Use minimal base images",
+            "Keep images updated regularly",
+            "Run containers as non-root"
         ]
     }
 };
@@ -99,8 +105,7 @@ export const DEFAULT_CONFIG: ToolConfig = {
     iconName: "lucideShield",
     color: "text-gray-500",
     bg: "bg-gray-50",
-    placeholder: "Target arguments or parameters...",
-    payloads: ["--help", "--version", "--verbose", "--scan"],
+    placeholder: "Target to analyze...",
     kbWhatIs: "This security tool allows for specialized analysis and testing. Consult the documentation for specific usage instructions.",
     kbPrevention: [
         "Follow the Principle of Least Privilege",

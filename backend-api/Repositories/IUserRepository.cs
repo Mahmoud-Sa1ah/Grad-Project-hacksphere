@@ -13,4 +13,11 @@ public interface IUserRepository
     Task UpdateAsync(User user);
     Task DeleteAsync(User user);
     Task SaveChangesAsync();
+
+    // Follow & Detailed user data
+    Task<User?> GetUserWithFollowsAndBadgesAsync(int userId);
+    Task<bool> IsFollowerAsync(int followerId, int followedId);
+    Task AddFollowAsync(UserFollow follow);
+    Task RemoveFollowAsync(int followerId, int followedId);
+    Task<int> GetRankAsync(int points);
 }

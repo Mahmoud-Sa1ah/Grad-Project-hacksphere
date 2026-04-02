@@ -36,7 +36,7 @@ public class ReportService : IReportService
         }
 
         var pdfPath = Path.Combine(_reportsPath, $"report_{scanId}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf");
-        
+
         var pdfBytes = GeneratePdfBytes(scan);
         await File.WriteAllBytesAsync(pdfPath, pdfBytes);
 

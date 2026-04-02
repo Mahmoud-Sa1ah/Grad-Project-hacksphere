@@ -120,4 +120,34 @@ export class SignalRService {
             await this.launcherConnection.invoke('ScanComplete', scanId, userId, fullOutput);
         }
     }
+
+    /**
+     * Join a scan-specific SignalR group to receive output only for this scan.
+     * Must be called after startLauncherHub() and after the scan is created.
+     */
+    async joinScanGroup(scanId: number) {
+        if (this.launcherConnection && this.launcherConnection.state === signalR.HubConnectionState.Connected) {
+            try {
+                await this.launcherConnection.invoke('JoinScanGroup', scanId);
+                console.log(`Joined scan group: scan-${scanId}`);
+            } catch (err) {
+                console.error(`Failed to join scan group scan-${scanId}:`, err);
+            }
+        }
+    }
+
+    /**
+     * Leave a scan-specific SignalR group.
+     * Should be called when navigating away or when the scan completes.
+     */
+    async leaveScanGroup(scanId: number) {
+        if (this.launcherConnection && this.launcherConnection.state === signalR.HubConnectionState.Connected) {
+            try {
+                await this.launcherConnection.invoke('LeaveScanGroup', scanId);
+                console.log(`Left scan group: scan-${scanId}`);
+            } catch (err) {
+                console.error(`Failed to leave scan group scan-${scanId}:`, err);
+            }
+        }
+    }
 }

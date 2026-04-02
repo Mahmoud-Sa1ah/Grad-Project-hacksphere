@@ -15,8 +15,8 @@ export class LabService {
         return this.http.get<Lab[]>(this.apiUrl);
     }
 
-    getLab(id: number): Observable<Lab> {
-        return this.http.get<Lab>(`${this.apiUrl}/${id}`);
+    getLab(slug: string): Observable<Lab> {
+        return this.http.get<Lab>(`${this.apiUrl}/slug/${slug}`);
     }
 
     getLabResults(): Observable<LabResult[]> {
@@ -41,5 +41,9 @@ export class LabService {
 
     stopLab(labId: number): Observable<any> {
         return this.http.post(`${this.apiUrl}/${labId}/stop`, {});
+    }
+
+    getLabStatus(labId: number): Observable<any> {
+        return this.http.get(`${this.apiUrl}/${labId}/status`);
     }
 }

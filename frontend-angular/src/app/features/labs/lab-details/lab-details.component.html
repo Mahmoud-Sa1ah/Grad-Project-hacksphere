@@ -112,9 +112,22 @@
         <!-- Machine Running -->
         <div *ngIf="machineRunning" class="space-y-4">
             <div class="p-4 bg-emerald-600/10 border border-emerald-500/30 rounded-xl">
-                <div class="flex items-center gap-2 mb-3">
-                    <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
-                    <span class="text-emerald-600 dark:text-emerald-400 font-semibold text-sm">Machine Running</span>
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-semibold text-sm">Machine
+                            Running</span>
+                    </div>
+                    <!-- Countdown Timer -->
+                    <div *ngIf="countdownDisplay"
+                        class="flex items-center gap-2 px-3 py-1.5 bg-white/80 dark:bg-slate-700/80 rounded-lg border border-gray-200 dark:border-slate-600">
+                        <ng-icon name="lucideTimer" size="16" [class]="getCountdownClass()"></ng-icon>
+                        <span class="font-mono font-bold text-sm tracking-wider" [class]="getCountdownClass()">
+                            {{ countdownDisplay }}
+                        </span>
+                        <span
+                            class="text-[10px] text-gray-400 dark:text-slate-500 uppercase font-medium">remaining</span>
+                    </div>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="text-gray-500 dark:text-slate-400 text-sm">Access URL:</span>
@@ -230,18 +243,19 @@
                 </div>
 
                 <!-- Avatar -->
-                <div class="flex-shrink-0">
+                <div class="flex-shrink-0 cursor-pointer" (click)="openMiniProfile(user.userId)">
                     <img *ngIf="user.profilePhoto" [src]="user.profilePhoto" [alt]="user.name"
-                        class="w-10 h-10 rounded-full object-cover border-2 border-slate-200 dark:border-slate-600">
+                        class="w-10 h-10 rounded-full object-cover border-2 border-slate-200 dark:border-slate-600 transition-transform hover:scale-110">
                     <div *ngIf="!user.profilePhoto"
-                        class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center">
+                        class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-600 flex items-center justify-center transition-transform hover:scale-110">
                         <ng-icon name="lucideUser" class="text-slate-500 dark:text-slate-300" size="20"></ng-icon>
                     </div>
                 </div>
 
                 <!-- Info -->
-                <div class="min-w-0">
-                    <h3 class="font-semibold text-gray-900 dark:text-white truncate text-sm">
+                <div class="min-w-0 cursor-pointer" (click)="openMiniProfile(user.userId)">
+                    <h3
+                        class="font-semibold text-gray-900 dark:text-white truncate text-sm hover:text-blue-500 transition-colors">
                         {{ user.name }}
                     </h3>
                     <div class="flex items-center text-xs text-gray-500 dark:text-slate-400">
@@ -262,3 +276,6 @@
         </ng-template>
     </div>
 </div>
+
+<app-user-mini-profile-card *ngIf="selectedUserId" [userId]="selectedUserId" (close)="closeMiniProfile()">
+</app-user-mini-profile-card>

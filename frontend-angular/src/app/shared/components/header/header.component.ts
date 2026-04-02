@@ -12,7 +12,8 @@ import {
   lucideShield,
   lucideX,
   lucideCheckCheck,
-  lucideTrash2
+  lucideTrash2,
+  lucideCrown
 } from '@ng-icons/lucide';
 
 import { NotificationService, Notification } from '../../../core/services/notification.service';
@@ -32,7 +33,8 @@ import { NotificationService, Notification } from '../../../core/services/notifi
     lucideShield,
     lucideX,
     lucideCheckCheck,
-    lucideTrash2
+    lucideTrash2,
+    lucideCrown
   })]
 })
 export class HeaderComponent implements OnInit {
@@ -91,7 +93,16 @@ export class HeaderComponent implements OnInit {
   }
 
   navigate(path: string) {
-    this.router.navigate([path]);
+    if (path === '/profile') {
+      const username = this.authService.currentUserValue?.name;
+      if (username) {
+        this.router.navigate(['/profile', username]);
+      } else {
+        this.router.navigate(['/profile']);
+      }
+    } else {
+      this.router.navigate([path]);
+    }
     this.showProfileMenu = false;
     this.showNotifications = false;
   }

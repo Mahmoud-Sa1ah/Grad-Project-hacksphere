@@ -16,6 +16,12 @@
     resize: none;
 }
 
+.editor-image {
+    max-width: 100%;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 /* Overlay needs to be above content */
 .resize-overlay {
     z-index: 10;

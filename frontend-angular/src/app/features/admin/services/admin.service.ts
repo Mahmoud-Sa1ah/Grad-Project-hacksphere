@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, Subject } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface UserData {
@@ -12,20 +12,22 @@ export interface UserData {
     createdAt: string;
 }
 
-export interface ToolData {
-    toolId: number;
-    toolName: string;
-    category: string;
-    description: string;
-}
 
 export interface KnowledgeArticle {
     knowledgeBaseId: number;
     title: string;
     category: string;
     content: string;
+    contentBlocksJson?: string;
     tags: string;
     isPublished: boolean;
+    difficulty?: string;
+    estimatedReadTimeMinutes?: number;
+    isFeatured?: boolean;
+    metaTitle?: string;
+    metaDescription?: string;
+    thumbnailUrl?: string;
+    hasManualThumbnail?: boolean;
     createdAt: string;
     updatedAt?: string;
     createdBy?: number;
@@ -46,6 +48,9 @@ export class AdminService {
     private showKnowledgeDialogSubject = new BehaviorSubject<boolean>(false);
     showKnowledgeDialog$ = this.showKnowledgeDialogSubject.asObservable();
 
+    private refreshArticlesSubject = new Subject<void>();
+    refreshArticles$ = this.refreshArticlesSubject.asObservable();
+
     constructor(private http: HttpClient) { }
 
     setUserForNotification(user: UserData | null) {
@@ -62,6 +67,10 @@ export class AdminService {
         if (!show) {
             this.editingArticleSubject.next(null);
         }
+    }
+
+    triggerArticleRefresh() {
+        this.refreshArticlesSubject.next();
     }
 
     /* Users */
@@ -85,14 +94,7 @@ export class AdminService {
         });
     }
 
-    /* Tools */
-    getTools(): Observable<ToolData[]> {
-        return this.http.get<ToolData[]>(`${this.apiUrl}/tools`);
-    }
 
-    uploadToolPackage(toolId: number, formData: FormData): Observable<any> {
-        return this.http.post(`${this.apiUrl}/tools/${toolId}/upload`, formData);
-    }
 
     /* Knowledge Base */
     getAllArticles(): Observable<KnowledgeArticle[]> {

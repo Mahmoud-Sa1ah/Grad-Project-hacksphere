@@ -17,7 +17,7 @@ public class ToolsController : ControllerBase
     private readonly IDomainService _domainService;
 
     public ToolsController(
-        IToolService toolService, 
+        IToolService toolService,
         ILauncherService launcherService,
         IConfiguration configuration,
         IDomainService domainService)
@@ -28,26 +28,7 @@ public class ToolsController : ControllerBase
         _domainService = domainService;
     }
 
-    [HttpGet("{id}/download")]
-    public async Task<IActionResult> DownloadTool(int id)
-    {
-        var tool = await _toolService.GetToolByIdAsync(id);
-        if (tool == null)
-        {
-            return NotFound();
-        }
 
-        var packageData = await _toolService.GetToolPackageDataAsync(id);
-        if (packageData == null || packageData.Length == 0)
-        {
-             return NotFound(new { message = $"Tool package for {tool.ToolName} not found in database." });
-        }
-
-        string extension = tool.PackageExtension ?? ".zip";
-        string contentType = extension.ToLower() == ".pdf" ? "application/pdf" : "application/zip";
-        
-        return File(packageData, contentType, $"{tool.ToolName}{extension}");
-    }
 
     [HttpGet]
     public async Task<IActionResult> GetAllTools()
@@ -56,66 +37,23 @@ public class ToolsController : ControllerBase
         return Ok(tools);
     }
 
+    [HttpGet("slug/{slug}")]
+    public async Task<IActionResult> GetToolBySlug(string slug)
+    {
+        var tool = await _toolService.GetToolBySlugAsync(slug);
+        if (tool == null) return NotFound();
+        return Ok(tool);
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetTool(int id)
     {
         var tool = await _toolService.GetToolByIdAsync(id);
-        if (tool == null)
-        {
-            return NotFound();
-        }
-
+        if (tool == null) return NotFound();
         return Ok(tool);
     }
 
-    [HttpPost("{id}/upload")]
-    [Authorize(Roles = "Admin")]
-    [RequestSizeLimit(1073741824)] // 1GB limit
-    public async Task<IActionResult> UploadTool(int id, IFormFile file)
-    {
-        var tool = await _toolService.GetToolByIdAsync(id);
-        if (tool == null)
-        {
-            return NotFound();
-        }
 
-        if (file == null || file.Length == 0)
-        {
-            return BadRequest(new { message = "No file uploaded." });
-        }
-
-        var extension = Path.GetExtension(file.FileName).ToLower();
-        if (extension != ".zip" && extension != ".pdf")
-        {
-            return BadRequest(new { message = "Only .zip and .pdf files are allowed." });
-        }
-
-        // Validate filename matches tool name
-        var fileNameWithoutExtension = Path.GetFileNameWithoutExtension(file.FileName);
-        if (!fileNameWithoutExtension.Equals(tool.ToolName, StringComparison.OrdinalIgnoreCase))
-        {
-            string expected = extension == ".zip" ? $"{tool.ToolName}.zip" : $"{tool.ToolName}.pdf";
-            return BadRequest(new { message = $"File name must match tool name exactly: {expected}" });
-        }
-
-        // Read file into byte array
-        try 
-        {
-            using (var memoryStream = new MemoryStream())
-            {
-                await file.CopyToAsync(memoryStream);
-                var packageData = memoryStream.ToArray();
-                
-                await _toolService.UploadToolPackageAsync(id, packageData, extension);
-            }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = $"Database Error: {ex.ToString()}" });
-        }
-
-        return Ok(new { message = $"Tool package uploaded successfully to database for {tool.ToolName}" });
-    }
 
     [HttpPost("scan")]
     public async Task<IActionResult> CreateScan([FromBody] ScanRequestDto scanRequest)
@@ -142,7 +80,7 @@ public class ToolsController : ControllerBase
     public async Task<IActionResult> StopScan(int scanId)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
+
         // Verify ownership
         var scan = await _toolService.GetScanByIdAsync(scanId, userId);
         if (scan == null)
@@ -178,12 +116,12 @@ public class ToolsController : ControllerBase
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
         var result = await _toolService.DeleteScanAsync(id, userId);
-        
+
         if (!result)
         {
             return NotFound();
         }
-        
+
         return NoContent();
     }
 }

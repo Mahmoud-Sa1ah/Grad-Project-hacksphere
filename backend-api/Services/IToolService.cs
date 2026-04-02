@@ -10,7 +10,7 @@ public interface IToolService
     Task<ScanHistory> CreateScanAsync(int userId, ScanRequestDto scanRequest);
     Task<List<ScanHistory>> GetUserScansAsync(int userId);
     Task<ScanHistory?> GetScanByIdAsync(int scanId, int userId);
-    Task UploadToolPackageAsync(int toolId, byte[] packageData, string packageExtension);
-    Task<byte[]?> GetToolPackageDataAsync(int toolId);
+
     Task<bool> DeleteScanAsync(int scanId, int userId);
+    Task<Tool?> GetToolBySlugAsync(string slug);
 }

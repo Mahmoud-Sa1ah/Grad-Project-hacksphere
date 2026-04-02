@@ -8,7 +8,14 @@ export interface Article {
     title: string;
     category: string;
     content: string;
+    contentBlocksJson?: string;
     tags: string;
+    difficulty?: string;
+    estimatedReadTimeMinutes?: number;
+    isFeatured?: boolean;
+    metaTitle?: string;
+    metaDescription?: string;
+    thumbnailUrl?: string;
     createdAt: Date;
     updatedAt?: Date;
 }

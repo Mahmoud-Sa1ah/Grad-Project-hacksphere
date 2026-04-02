@@ -1,9 +1,9 @@
 
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AdminService, UserData, ToolData, KnowledgeArticle } from './services/admin.service';
+
+import { AdminService, UserData, KnowledgeArticle } from './services/admin.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastrService } from 'ngx-toastr';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -23,13 +23,13 @@ import { RichTextEditorComponent } from '../../shared/components/rich-text-edito
 })
 export class AdminComponent implements OnInit, OnDestroy {
   currentUser: User | null = null;
-  private userSub?: Subscription;
+  private subscriptions = new Subscription();
   users: UserData[] = [];
-  tools: ToolData[] = [];
+
   knowledgeArticles: KnowledgeArticle[] = [];
   verificationRequests: any[] = [];
   loading = false;
-  activeTab: 'users' | 'tools' | 'knowledge' | 'domains' = 'users';
+  activeTab: 'users' | 'knowledge' | 'domains' = 'users';
 
   // Global modal state delegators
   uploadingImage = false;
@@ -37,23 +37,27 @@ export class AdminComponent implements OnInit, OnDestroy {
   constructor(
     private adminService: AdminService,
     private authService: AuthService,
-    private router: Router,
     private toastr: ToastrService
   ) { }
 
   ngOnInit(): void {
-    this.userSub = this.authService.user$.subscribe(user => {
+    this.subscriptions.add(this.authService.user$.subscribe(user => {
       this.currentUser = user;
       if (user) {
         this.loadData();
       }
-    });
+    }));
+
+    this.subscriptions.add(this.adminService.refreshArticles$.subscribe(() => {
+      this.adminService.getAllArticles().subscribe({
+        next: (data) => { this.knowledgeArticles = data || []; },
+        error: () => { this.knowledgeArticles = []; }
+      });
+    }));
   }
 
   ngOnDestroy(): void {
-    if (this.userSub) {
-      this.userSub.unsubscribe();
-    }
+    this.subscriptions.unsubscribe();
   }
 
   loadData() {
@@ -61,17 +65,12 @@ export class AdminComponent implements OnInit, OnDestroy {
     let loadedCount = 0;
     const checkDone = () => {
       loadedCount++;
-      if (loadedCount >= 4) this.loading = false;
+      if (loadedCount >= 3) this.loading = false;
     };
 
     this.adminService.getUsers().subscribe({
       next: (data) => { this.users = data; checkDone(); },
       error: () => { this.toastr.error('Failed to load users'); checkDone(); }
-    });
-
-    this.adminService.getTools().subscribe({
-      next: (data) => { this.tools = data; checkDone(); },
-      error: () => { this.toastr.error('Failed to load tools'); checkDone(); }
     });
 
     this.adminService.getAllArticles().subscribe({
@@ -135,7 +134,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     formData.append('file', file);
 
     this.adminService.uploadArticleImage(formData).subscribe({
-      next: (res) => {
+      next: () => {
         // Since the editor is now in MainLayout, this image upload from here might be redundant
         // but we keep it for now if needed. 
         this.toastr.info('Global Editor should handle uploads now.');
@@ -170,39 +169,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     });
   }
 
-  /* Tools */
-  handleToolUpload(event: any, tool: ToolData) {
-    const file = event.target.files[0];
-    if (!file) return;
 
-    const fileName = file.name.toLowerCase();
-    const isZip = fileName.endsWith('.zip');
-    const isPdf = fileName.endsWith('.pdf');
-
-    if (!isZip && !isPdf) {
-      this.toastr.error('Only .zip and .pdf files are allowed');
-      return;
-    }
-
-    const expectedZipName = `${tool.toolName}.zip`.toLowerCase();
-    const expectedPdfName = `${tool.toolName}.pdf`.toLowerCase();
-
-    if (fileName !== expectedZipName && fileName !== expectedPdfName) {
-      this.toastr.error(`File name must be "${tool.toolName}.zip" or "${tool.toolName}.pdf"`);
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    this.adminService.uploadToolPackage(tool.toolId, formData).subscribe({
-      next: () => this.toastr.success('Tool uploaded successfully'),
-      error: (err) => {
-        console.error('Upload error details:', err);
-        this.toastr.error(err.error?.message || 'Upload failed');
-      }
-    });
-  }
 
   /* Domains */
   handleVerifyDomain(id: number, approve: boolean) {

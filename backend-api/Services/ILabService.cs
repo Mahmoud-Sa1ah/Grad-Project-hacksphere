@@ -12,4 +12,6 @@ public interface ILabService
     Task<LabInstance> StartLabSessionAsync(int userId, int labId);
     Task<bool> StopLabSessionAsync(int userId, int labId);
     Task<List<LabInstance>> GetActiveLabSessionsAsync(int userId);
+    Task<object?> GetLabStatusAsync(int userId, int labId);
+    Task<Lab?> GetLabBySlugAsync(string slug);
 }

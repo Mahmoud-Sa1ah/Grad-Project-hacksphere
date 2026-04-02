@@ -19,7 +19,7 @@ public class DomainService : IDomainService
     {
         // validate domain format roughly
         if (string.IsNullOrWhiteSpace(domain))
-             throw new ArgumentException("Domain name is required.");
+            throw new ArgumentException("Domain name is required.");
 
         // Create directory if not exists
         var uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "proofs");
@@ -78,9 +78,9 @@ public class DomainService : IDomainService
 
     public async Task<DomainVerification?> GetVerificationByIdAsync(int id)
     {
-         return await _context.DomainVerifications
-            .Include(v => v.User)
-            .FirstOrDefaultAsync(v => v.Id == id);
+        return await _context.DomainVerifications
+           .Include(v => v.User)
+           .FirstOrDefaultAsync(v => v.Id == id);
     }
 
     public async Task<bool> VerifyDomainAsync(int id, bool approve, string? comments = null)
@@ -106,7 +106,7 @@ public class DomainService : IDomainService
         {
             try { cleanedDomain = new Uri(cleanedDomain).Host; } catch { }
         }
-        
+
         // Remove port if present (e.g., example.com:8080 -> example.com)
         if (cleanedDomain.Contains(":"))
         {
@@ -114,8 +114,33 @@ public class DomainService : IDomainService
         }
 
         return await _context.DomainVerifications
-            .AnyAsync(v => v.UserId == userId 
-                           && v.DomainName == cleanedDomain 
+            .AnyAsync(v => v.UserId == userId
+                           && v.DomainName.ToLower() == domain.ToLower()
                            && v.Status == VerificationStatus.Verified);
+    }
+
+    public async Task<bool> DeleteDomainAsync(int id, int userId)
+    {
+        var verification = await _context.DomainVerifications.FirstOrDefaultAsync(v => v.Id == id && v.UserId == userId);
+        if (verification == null)
+            return false;
+
+        // Delete proof file if it exists
+        var filePath = Path.Combine(_environment.WebRootPath, verification.ProofPath.TrimStart('/'));
+        if (File.Exists(filePath))
+        {
+            try
+            {
+                File.Delete(filePath);
+            }
+            catch (Exception)
+            {
+                // Log exception if needed, proceed to delete DB record
+            }
+        }
+
+        _context.DomainVerifications.Remove(verification);
+        await _context.SaveChangesAsync();
+        return true;
     }
 }

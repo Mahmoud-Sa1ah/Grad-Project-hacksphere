@@ -33,7 +33,7 @@ export class ForgotPasswordComponent {
         this.toastr.success('If the email exists, a reset link has been sent.');
         this.isLoading = false;
       },
-      error: (err) => {
+      error: () => {
         this.toastr.error('An error occurred. Please try again.');
         this.isLoading = false;
       }

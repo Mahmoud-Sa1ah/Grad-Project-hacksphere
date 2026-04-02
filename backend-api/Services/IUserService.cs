@@ -10,4 +10,11 @@ public interface IUserService
     Task<bool> UpdateBioAsync(int userId, string bio);
     Task<bool> UpdateNameAsync(int userId, string name);
     Task<bool> DeleteAccountAsync(int userId);
+
+    // Social & Follow
+    Task<bool> UpdateSocialsAsync(int userId, string? github, string? twitter, string? linkedin, string? website);
+    Task<MiniProfileDTO?> GetPublicProfileByUsernameAsync(string username, int? currentUserId);
+    Task<bool> FollowUserAsync(int followerId, int followedId);
+    Task<bool> UnfollowUserAsync(int followerId, int followedId);
+    Task<MiniProfileDTO?> GetMiniProfileAsync(int userId, int? currentUserId);
 }

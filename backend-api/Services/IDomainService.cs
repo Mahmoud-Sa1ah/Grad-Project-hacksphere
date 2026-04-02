@@ -11,4 +11,5 @@ public interface IDomainService
     Task<DomainVerification?> GetVerificationByIdAsync(int id);
     Task<bool> VerifyDomainAsync(int id, bool approve, string? comments = null);
     Task<bool> IsDomainVerifiedAsync(int userId, string domain);
+    Task<bool> DeleteDomainAsync(int id, int userId);
 }

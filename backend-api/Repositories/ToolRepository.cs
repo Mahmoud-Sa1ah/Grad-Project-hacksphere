@@ -22,6 +22,7 @@ public class ToolRepository : IToolRepository
             {
                 ToolId = t.ToolId,
                 ToolName = t.ToolName,
+                Slug = t.Slug,
                 Description = t.Description,
                 Category = t.Category,
                 BinaryName = t.BinaryName,
@@ -40,6 +41,7 @@ public class ToolRepository : IToolRepository
             {
                 ToolId = t.ToolId,
                 ToolName = t.ToolName,
+                Slug = t.Slug,
                 Description = t.Description,
                 Category = t.Category,
                 BinaryName = t.BinaryName,
@@ -128,5 +130,24 @@ public class ToolRepository : IToolRepository
             await _transaction.DisposeAsync();
             _transaction = null;
         }
+    }
+
+    public async Task<Tool?> GetBySlugAsync(string slug)
+    {
+        return await _context.Tools
+            .Where(t => t.Slug == slug)
+            .Select(t => new Tool
+            {
+                ToolId = t.ToolId,
+                ToolName = t.ToolName,
+                Slug = t.Slug,
+                Description = t.Description,
+                Category = t.Category,
+                BinaryName = t.BinaryName,
+                RequiredExtensions = t.RequiredExtensions,
+                DownloadUrl = t.DownloadUrl,
+                PackageExtension = t.PackageExtension
+            })
+            .FirstOrDefaultAsync();
     }
 }

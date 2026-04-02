@@ -19,7 +19,8 @@ import { ArticleDetailComponent } from './features/knowledge-base/article-detail
 import { KbListComponent } from './features/knowledge-base/kb-list/kb-list.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
-
+import { PlansComponent } from './features/plans/plans.component';
+import { CheckoutComponent } from './features/checkout/checkout.component';
 import { LandingComponent } from './features/landing/landing/landing.component';
 
 export const routes: Routes = [
@@ -36,17 +37,20 @@ export const routes: Routes = [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', component: DashboardComponent },
             { path: 'labs', component: LabsListComponent },
-            { path: 'labs/:id', component: LabDetailsComponent },
+            { path: 'labs/:slug', component: LabDetailsComponent },
             { path: 'tools', component: ToolsListComponent },
             { path: 'tools/setup', component: ToolsSetupComponent },
-            { path: 'tools/:id', component: ToolConsoleComponent },
+            { path: 'tools/:slug', component: ToolConsoleComponent },
             { path: 'leaderboard', component: LeaderboardComponent },
             { path: 'profile', component: ProfileComponent },
+            { path: 'profile/:username', component: ProfileComponent },
             { path: 'manage-account', component: ManageAccountComponent },
             { path: 'reports', component: ReportsListComponent },
             { path: 'ai-assistant', component: AIChatComponent },
             { path: 'knowledge-base', component: KbListComponent },
             { path: 'knowledge-base/:id', component: ArticleDetailComponent },
+            { path: 'plans', component: PlansComponent },
+            { path: 'checkout', component: CheckoutComponent },
             { path: 'admin', component: AdminComponent, canActivate: [adminGuard] }
         ]
     },

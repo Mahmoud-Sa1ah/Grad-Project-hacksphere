@@ -1,0 +1,484 @@
+/* ── Plans Component (ViewEncapsulation.None — styles are global) ── */
+
+/* Scope everything under the selector to avoid polluting global styles */
+app-plans .plans-page,
+.plans-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    font-family: 'Inter', sans-serif;
+    color: #111827;
+}
+
+app-plans .plans-header,
+.plans-page .plans-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+app-plans .plans-title,
+.plans-page .plans-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+app-plans .plans-subtitle,
+.plans-page .plans-subtitle {
+    color: #6b7280;
+    font-size: 1rem;
+}
+
+/* Current usage chip */
+app-plans .current-usage,
+.plans-page .current-usage {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+app-plans .usage-chip,
+.plans-page .usage-chip {
+    display: inline-block;
+    background: rgba(124, 58, 237, 0.08);
+    border: 1px solid rgba(124, 58, 237, 0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: #374151;
+}
+
+app-plans .usage-chip strong,
+.plans-page .usage-chip strong {
+    color: #7c3aed;
+}
+
+/* Plans grid */
+app-plans .plans-grid,
+.plans-page .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+/* Plan card */
+app-plans .plan-card,
+.plans-page .plan-card {
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 28px 24px;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    color: #111827;
+}
+
+app-plans .plan-card:hover,
+.plans-page .plan-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124, 58, 237, 0.45);
+    box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
+}
+
+app-plans .plan-card.popular,
+.plans-page .plan-card.popular {
+    border-color: rgba(124, 58, 237, 0.6);
+    background: rgba(124, 58, 237, 0.04);
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.1);
+}
+
+app-plans .plan-card.current,
+.plans-page .plan-card.current {
+    border-color: rgba(34, 197, 94, 0.5);
+    background: rgba(34, 197, 94, 0.03);
+}
+
+/* Popular badge */
+app-plans .popular-badge,
+.plans-page .popular-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Plan name */
+app-plans .plan-name,
+.plans-page .plan-name {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #111827;
+}
+
+/* Price */
+app-plans .plan-price-display,
+.plans-page .plan-price-display {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+app-plans .price-amount,
+.plans-page .price-amount {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #111827;
+}
+
+app-plans .price-amount.free,
+.plans-page .price-amount.free {
+    color: #16a34a;
+    font-size: 2rem;
+}
+
+app-plans .price-period,
+.plans-page .price-period {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Description */
+app-plans .plan-description,
+.plans-page .plan-description {
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 20px;
+    min-height: 36px;
+}
+
+/* Features */
+app-plans .plan-features,
+.plans-page .plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+app-plans .plan-features li,
+.plans-page .plan-features li {
+    font-size: 13px;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+app-plans .feat-check,
+.plans-page .feat-check {
+    color: #16a34a;
+    font-weight: 700;
+}
+
+/* Rate limits */
+app-plans .plan-limits,
+.plans-page .plan-limits {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    background: rgba(124, 58, 237, 0.05);
+    border-radius: 8px;
+}
+
+app-plans .limit-item,
+.plans-page .limit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+app-plans .limit-label,
+.plans-page .limit-label {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+app-plans .limit-val,
+.plans-page .limit-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: #7c3aed;
+}
+
+/* Buttons */
+app-plans .plan-btn,
+.plans-page .plan-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+app-plans .plan-btn.upgrade-btn,
+.plans-page .plan-btn.upgrade-btn {
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    color: white;
+}
+
+app-plans .plan-btn.upgrade-btn:hover:not(:disabled),
+.plans-page .plan-btn.upgrade-btn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: scale(1.02);
+}
+
+app-plans .plan-btn.current-btn,
+.plans-page .plan-btn.current-btn {
+    background: rgba(34, 197, 94, 0.1);
+    color: #16a34a;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    cursor: default;
+}
+
+app-plans .plan-btn:disabled,
+.plans-page .plan-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Toast */
+app-plans .toast,
+.plans-page .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 9999;
+    max-width: 360px;
+    animation: slideInToast 0.3s ease;
+}
+
+@keyframes slideInToast {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+app-plans .toast.success,
+.plans-page .toast.success {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #86efac;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+}
+
+app-plans .toast.error,
+.plans-page .toast.error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+}
+
+/* FAQ */
+app-plans .faq-section,
+.plans-page .faq-section {
+    max-width: 700px;
+    margin: 0 auto;
+    padding-top: 16px;
+    border-top: 1.5px solid #e5e7eb;
+}
+
+app-plans .faq-section h2,
+.plans-page .faq-section h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 20px;
+}
+
+app-plans .faq-item,
+.plans-page .faq-item {
+    margin-bottom: 16px;
+}
+
+app-plans .faq-item strong,
+.plans-page .faq-item strong {
+    color: #374151;
+    font-size: 14px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+app-plans .faq-item p,
+.plans-page .faq-item p {
+    color: #6b7280;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Skeleton */
+app-plans .skeleton-grid .plan-card.skeleton,
+.plans-page .skeleton-grid .plan-card.skeleton {
+    height: 420px;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-color: #e5e7eb;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* ── Dark Mode ── (Tailwind uses .dark on <html>) */
+.dark app-plans .plans-page,
+.dark .plans-page {
+    color: #e6edf3;
+}
+
+.dark app-plans .plans-subtitle,
+.dark .plans-page .plans-subtitle {
+    color: #8b949e;
+}
+
+.dark app-plans .usage-chip,
+.dark .plans-page .usage-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #8b949e;
+}
+
+.dark app-plans .plan-card,
+.dark .plans-page .plan-card {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+    color: #e6edf3;
+}
+
+.dark app-plans .plan-card.popular,
+.dark .plans-page .plan-card.popular {
+    border-color: rgba(167, 139, 250, 0.5);
+    background: rgba(124, 58, 237, 0.08);
+}
+
+.dark app-plans .plan-card.current,
+.dark .plans-page .plan-card.current {
+    border-color: rgba(63, 185, 80, 0.4);
+    background: rgba(63, 185, 80, 0.04);
+}
+
+.dark app-plans .plan-name,
+.dark .plans-page .plan-name {
+    color: #e6edf3;
+}
+
+.dark app-plans .price-amount,
+.dark .plans-page .price-amount {
+    color: #e6edf3;
+}
+
+.dark app-plans .price-amount.free,
+.dark .plans-page .price-amount.free {
+    color: #3fb950;
+}
+
+.dark app-plans .plan-description,
+.dark .plans-page .plan-description {
+    color: #8b949e;
+}
+
+.dark app-plans .plan-features li,
+.dark .plans-page .plan-features li {
+    color: #c9d1d9;
+}
+
+.dark app-plans .feat-check,
+.dark .plans-page .feat-check {
+    color: #3fb950;
+}
+
+.dark app-plans .plan-limits,
+.dark .plans-page .plan-limits {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.dark app-plans .limit-val,
+.dark .plans-page .limit-val {
+    color: #a78bfa;
+}
+
+.dark app-plans .plan-btn.current-btn,
+.dark .plans-page .plan-btn.current-btn {
+    background: rgba(63, 185, 80, 0.1);
+    color: #3fb950;
+    border-color: rgba(63, 185, 80, 0.3);
+}
+
+.dark app-plans .toast.success,
+.dark .plans-page .toast.success {
+    background: #1a472a;
+    color: #3fb950;
+    border-color: #3fb950;
+}
+
+.dark app-plans .toast.error,
+.dark .plans-page .toast.error {
+    background: #3d1e1e;
+    color: #f85149;
+    border-color: #f85149;
+}
+
+.dark app-plans .faq-section,
+.dark .plans-page .faq-section {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark app-plans .faq-section h2,
+.dark .plans-page .faq-section h2 {
+    color: #e6edf3;
+}
+
+.dark app-plans .faq-item strong,
+.dark .plans-page .faq-item strong {
+    color: #c9d1d9;
+}
+
+.dark app-plans .faq-item p,
+.dark .plans-page .faq-item p {
+    color: #8b949e;
+}
+
+.dark app-plans .skeleton-grid .plan-card.skeleton,
+.dark .plans-page .skeleton-grid .plan-card.skeleton {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.04) 75%);
+    border-color: rgba(255, 255, 255, 0.08);
+}

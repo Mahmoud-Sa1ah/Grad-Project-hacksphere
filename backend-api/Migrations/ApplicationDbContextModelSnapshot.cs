@@ -50,6 +50,303 @@ namespace PentestHub.API.Migrations
                     b.ToTable("AIConversations");
                 });
 
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIRateLimit", b =>
+                {
+                    b.Property<int>("RateLimitId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("RateLimitId"));
+
+                    b.Property<DateTime>("LastRequestAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("RequestCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("WindowStart")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("WindowType")
+                        .HasColumnType("int");
+
+                    b.HasKey("RateLimitId");
+
+                    b.HasIndex("UserId", "WindowType")
+                        .IsUnique();
+
+                    b.ToTable("AIRateLimits");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIUsageLog", b =>
+                {
+                    b.Property<long>("LogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("LogId"));
+
+                    b.Property<string>("BlockReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<decimal>("EstimatedCostUsd")
+                        .HasColumnType("DECIMAL(12,8)");
+
+                    b.Property<int>("InputSizeBytes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("varchar(45)");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("TotalTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LogId");
+
+                    b.HasIndex("RequestedAt");
+
+                    b.HasIndex("UserId", "RequestedAt");
+
+                    b.ToTable("AIUsageLogs");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIUsageSummary", b =>
+                {
+                    b.Property<int>("SummaryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("SummaryId"));
+
+                    b.Property<int>("BlockedRequests")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("PeriodType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SuccessfulRequests")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalCostUsd")
+                        .HasColumnType("DECIMAL(12,6)");
+
+                    b.Property<int>("TotalRequests")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TotalTokens")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SummaryId");
+
+                    b.HasIndex("UserId", "PeriodType", "Date")
+                        .IsUnique();
+
+                    b.ToTable("AIUsageSummaries");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AbuseFlag", b =>
+                {
+                    b.Property<int>("FlagId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("FlagId"));
+
+                    b.Property<DateTime>("FlaggedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ResolvedByAdminId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TriggerMetadata")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("FlagId");
+
+                    b.HasIndex("UserId", "IsResolved");
+
+                    b.ToTable("AbuseFlags");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.ActiveLabInstance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContainerAlias")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ContainerId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DockerNetworkName")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Domain")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("Expiration")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ExternalPort")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LabId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Port")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsActive");
+
+                    b.ToTable("ActiveLabInstances", (string)null);
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AuditLog", b =>
+                {
+                    b.Property<long>("AuditId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("AuditId"));
+
+                    b.Property<string>("ArgumentsProfile")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("ContainerId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("DockerImageDigest")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ResolvedIP")
+                        .HasMaxLength(45)
+                        .HasColumnType("varchar(45)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ToolId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToolVersion")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AuditId");
+
+                    b.HasIndex("Timestamp");
+
+                    b.HasIndex("UserId", "Timestamp");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("PentestHub.API.Data.Models.Badge", b =>
                 {
                     b.Property<int>("BadgeId")
@@ -147,6 +444,92 @@ namespace PentestHub.API.Migrations
                     b.ToTable("DomainVerifications");
                 });
 
+            modelBuilder.Entity("PentestHub.API.Data.Models.GlobalTargetWhitelist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AddedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Domain")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddedByUserId");
+
+                    b.HasIndex("Domain")
+                        .IsUnique();
+
+                    b.ToTable("GlobalTargetWhitelist", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "scanme.nmap.org",
+                            IsActive = true,
+                            Reason = "Official Nmap test target"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "testphp.vulnweb.com",
+                            IsActive = true,
+                            Reason = "Acunetix test vulnerable site"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "juice-shop.herokuapp.com",
+                            IsActive = true,
+                            Reason = "OWASP Juice Shop"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "demo.testfire.net",
+                            IsActive = true,
+                            Reason = "IBM test vulnerable site"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "hackthebox.com",
+                            IsActive = true,
+                            Reason = "Hack The Box platform"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Domain = "tryhackme.com",
+                            IsActive = true,
+                            Reason = "TryHackMe platform"
+                        });
+                });
+
             modelBuilder.Entity("PentestHub.API.Data.Models.KnowledgeBase", b =>
                 {
                     b.Property<int>("KnowledgeBaseId")
@@ -164,19 +547,48 @@ namespace PentestHub.API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ContentBlocksJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<int?>("CreatedBy")
                         .HasColumnType("int");
 
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("EstimatedReadTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasManualThumbnail")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("IsPublished")
                         .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("MetaDescription")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("MetaTitle")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Tags")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -225,6 +637,9 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("Flag")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -235,6 +650,10 @@ namespace PentestHub.API.Migrations
 
                     b.Property<int>("Points")
                         .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -250,101 +669,151 @@ namespace PentestHub.API.Migrations
                         {
                             LabId = 1,
                             Category = "Web Security",
-                            Description = "Practice identifying and exploiting SQL injection vulnerabilities in a vulnerable web application. Learn to use tools like SQLMap and manual techniques.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Practice identifying and exploiting SQL injection vulnerabilities in a vulnerable web application. Learn to use tools like SQLMap and manual techniques.\n\nStart the lab and navigate to the login page. Try to bypass authentication or use UNION injection to extract the flag.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Beginner",
+                            DockerImage = "hacksphere-drop-table",
+                            Flag = "HackSphere{sql_1nj3ct10n_m4st3r}",
                             LabType = "Web Application",
                             Points = 10,
-                            Title = "SQL Injection Challenge"
+                            Slug = "drop-table",
+                            Title = "drop table"
                         },
                         new
                         {
                             LabId = 2,
                             Category = "Network Security",
-                            Description = "Perform a complete network penetration test on a simulated corporate network. Practice reconnaissance, scanning, exploitation, and post-exploitation.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Perform a complete network penetration test on a simulated corporate network. Practice reconnaissance, scanning, exploitation, and post-exploitation.\n\nEnumerate services, find credentials via FTP, and escalate privileges.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Intermediate",
+                            DockerImage = "hacksphere-net-crawl",
+                            Flag = "HackSphere{n3tw0rk_p3nt3st_pr0}",
                             LabType = "Network",
                             Points = 25,
-                            Title = "Network Penetration Testing"
+                            Slug = "net-crawl",
+                            Title = "net crawl"
                         },
                         new
                         {
                             LabId = 3,
                             Category = "Web Security",
-                            Description = "Learn to identify and exploit various types of XSS vulnerabilities including reflected, stored, and DOM-based XSS attacks.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Learn to identify and exploit various types of XSS vulnerabilities including reflected, stored, and DOM-based XSS attacks.\n\nExploit the guestbook and manipulate cookies to access the admin panel.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Beginner",
+                            DockerImage = "hacksphere-cookie-jar",
+                            Flag = "HackSphere{xss_cr0ss_s1t3_scr1pt}",
                             LabType = "Web Application",
                             Points = 10,
-                            Title = "XSS (Cross-Site Scripting) Exploitation"
+                            Slug = "cookie-jar",
+                            Title = "cookie jar"
                         },
                         new
                         {
                             LabId = 4,
                             Category = "Reconnaissance",
-                            Description = "Conduct an open-source intelligence gathering exercise. Practice using tools like theHarvester, Shodan, and social media reconnaissance.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Conduct an open-source intelligence gathering exercise. Explore the corporate website, check robots.txt, HTML comments, and hidden pages to find the encoded flag.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Beginner",
+                            DockerImage = "hacksphere-dig-deeper",
+                            Flag = "HackSphere{0s1nt_1nv3st1g4t0r}",
                             LabType = "OSINT",
                             Points = 10,
-                            Title = "OSINT Investigation"
+                            Slug = "dig-deeper",
+                            Title = "dig deeper"
                         },
                         new
                         {
                             LabId = 5,
                             Category = "Post-Exploitation",
-                            Description = "Practice advanced Active Directory attack techniques including Kerberoasting, AS-REP Roasting, and lateral movement strategies.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Practice Active Directory attack techniques including Kerberoasting, AS-REP Roasting, and privilege escalation.\n\nEnumerate domain users, find service accounts with SPNs, crack the Kerberos hash, and escalate to Domain Admin.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Advanced",
+                            DockerImage = "hacksphere-golden-ticket",
+                            Flag = "HackSphere{4ct1v3_d1r3ct0ry_pwn3d}",
                             LabType = "Windows",
                             Points = 50,
-                            Title = "Active Directory Exploitation"
+                            Slug = "golden-ticket",
+                            Title = "golden ticket"
                         },
                         new
                         {
                             LabId = 6,
                             Category = "Exploitation",
-                            Description = "Learn buffer overflow exploitation techniques on Linux systems. Practice stack-based overflows, ROP chains, and shellcode development.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Learn buffer overflow exploitation techniques. Analyze the vulnerable C source code, find the correct padding size and return address to redirect execution.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Advanced",
+                            DockerImage = "hacksphere-stack-smash",
+                            Flag = "HackSphere{buff3r_0v3rfl0w_r0p}",
                             LabType = "Binary Exploitation",
                             Points = 50,
-                            Title = "Buffer Overflow Exploitation"
+                            Slug = "stack-smash",
+                            Title = "stack smash"
                         },
                         new
                         {
                             LabId = 7,
                             Category = "Wireless",
-                            Description = "Practice WiFi security assessment including WPA2/WPA3 cracking, rogue access point detection, and wireless protocol analysis.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Practice WiFi security assessment including WPA2 handshake capture and password cracking in a simulated wireless environment.\n\nCapture the handshake, crack the WPA2 password, and connect to the network.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Intermediate",
+                            DockerImage = "hacksphere-air-crack",
+                            Flag = "HackSphere{w1r3l3ss_cr4ck3d}",
                             LabType = "Wireless",
                             Points = 25,
-                            Title = "Wireless Network Security"
+                            Slug = "air-crack",
+                            Title = "air crack"
                         },
                         new
                         {
                             LabId = 8,
                             Category = "Web Security",
-                            Description = "Learn to test REST and GraphQL APIs for common vulnerabilities including authentication bypass, authorization flaws, and injection attacks.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Learn to test REST APIs for common vulnerabilities including IDOR, authentication bypass, and authorization flaws.\n\nExplore the API docs, exploit IDOR to leak admin credentials, and access the admin flag endpoint.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Intermediate",
+                            DockerImage = "hacksphere-broken-key",
+                            Flag = "HackSphere{4p1_s3cur1ty_bYp4ss}",
                             LabType = "API",
                             Points = 25,
-                            Title = "API Security Testing"
+                            Slug = "broken-key",
+                            Title = "broken key"
                         },
                         new
                         {
                             LabId = 9,
                             Category = "Cryptography",
-                            Description = "Solve cryptographic challenges including cipher decryption, hash analysis, RSA key recovery, and digital signature verification.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Solve cryptographic challenges including Caesar cipher decryption, Base64/Hex decoding, and XOR cipher analysis.\n\nComplete all 3 levels and combine the key parts to unlock the flag.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Intermediate",
+                            DockerImage = "hacksphere-enigma",
+                            Flag = "HackSphere{crypt0_ch4ll3ng3_s0lv3d}",
                             LabType = "Cryptography",
                             Points = 25,
-                            Title = "Cryptography Challenge"
+                            Slug = "enigma",
+                            Title = "enigma"
                         },
                         new
                         {
                             LabId = 10,
                             Category = "Reverse Engineering",
-                            Description = "Practice reverse engineering techniques on malware samples and crackmes. Learn to use tools like Ghidra, IDA Pro, and x64dbg.",
+                            ChallengeType = "container",
+                            ContainerPort = 80,
+                            Description = "Practice reverse engineering techniques. Analyze disassembly and decompiled code from a password-checking binary to recover the secret password.\n\nFlag format: HackSphere{.....}",
                             Difficulty = "Advanced",
+                            DockerImage = "hacksphere-crack-me",
+                            Flag = "HackSphere{r3v3rs3_3ng1n33r1ng}",
                             LabType = "Reverse Engineering",
                             Points = 50,
-                            Title = "Reverse Engineering"
+                            Slug = "crack-me",
+                            Title = "crack me"
                         },
                         new
                         {
@@ -357,6 +826,7 @@ namespace PentestHub.API.Migrations
                             Flag = "HackSphere{Ha@ck_The_3ky_reverse}",
                             LabType = "Reverse",
                             Points = 30,
+                            Slug = "calc",
                             Title = "calc"
                         },
                         new
@@ -371,6 +841,7 @@ namespace PentestHub.API.Migrations
                             Flag = "HackSphere{Ha@ck_The_3ky_web}",
                             LabType = "Web",
                             Points = 30,
+                            Slug = "cash-me",
                             Title = "cash me"
                         });
                 });
@@ -482,6 +953,129 @@ namespace PentestHub.API.Migrations
                     b.ToTable("Notifications");
                 });
 
+            modelBuilder.Entity("PentestHub.API.Data.Models.OnboardingMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MediaUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("StepsJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ToolName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("WelcomeText")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OnboardingMessages");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the target address here \\u2014 for example: scanme.nmap.org or any IP you want to scan.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Use Safe Mode for training on CTF labs, or Verified Mode to scan real domains you own.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default for a quick start, Deep for an advanced scan with service and version detection.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"After the scan, an intelligent analysis of your results from Gemini AI will appear here with security recommendations.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Ready? Click Launch Operation to start the scan! You can stop it at any time.\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"The results will stream here directly in real-time \\u2014 just like using a real Terminal!\"}]",
+                            ToolName = "Nmap",
+                            WelcomeText = "Welcome to Nmap! The most powerful tool for network discovery and security auditing."
+                        },
+                        new
+                        {
+                            Id = 2,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the vulnerable page URL here \\u2014 example: http://testphp.vulnweb.com/listproducts.php?cat=1\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Use Safe Mode for training, or Verified to test sites you own and have verified.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default is enough to discover most vulnerabilities. Deep uses advanced techniques and is slower.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will analyze the discovered database and explain the severity of the vulnerability and how to fix it.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch and SQLMap will start scanning the URL automatically \\u2014 leave the rest to it!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"You will see SQLMap testing each Payload and discovering the database type directly.\"}]",
+                            ToolName = "SQLMap",
+                            WelcomeText = "Welcome to SQLMap! The automatic tool for detecting and exploiting SQL Injection vulnerabilities."
+                        },
+                        new
+                        {
+                            Id = 3,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the URL with the word FUZZ \\u2014 example: http://target.com/FUZZ \\u2014 ffuf will replace FUZZ with each word from the list.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Safe Mode for labs, Verified for real domains you have verified ownership of.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default uses a basic wordlist. You can change the settings as needed.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will analyze the discovered paths and tell you which are the most important and which might contain vulnerabilities.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch \\u2014 ffuf will start at high speed! The wordlist is pre-loaded.\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"The results will appear directly \\u2014 each discovered path with its response size and HTTP code.\"}]",
+                            ToolName = "ffuf",
+                            WelcomeText = "Welcome to ffuf! The fastest tool for discovering hidden files and directories."
+                        },
+                        new
+                        {
+                            Id = 4,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the URL of the page that accepts inputs \\u2014 example: http://target.com/search?q=test\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Choose the appropriate mode based on the target: training or a real site.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default covers the main XSS types \\u2014 Reflected and Stored.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will explain the type of XSS discovered, how to exploit it, and how to protect against it.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch and Dalfox will test all entry points automatically!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"You will see the successful and failed Payloads directly here.\"}]",
+                            ToolName = "Dalfox",
+                            WelcomeText = "Welcome to Dalfox! An advanced tool for discovering XSS vulnerabilities."
+                        },
+                        new
+                        {
+                            Id = 5,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the website URL to find out the technologies used \\u2014 CMS, Framework, Server, etc.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"WhatWeb is a passive reconnaissance tool \\u2014 safe to use in most cases.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default is enough to discover most technologies quickly.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will analyze the discovered technologies and tell you about known vulnerabilities for each version.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch to start the scan \\u2014 results are very fast!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"You will see all discovered technologies with version details.\"}]",
+                            ToolName = "WhatWeb",
+                            WelcomeText = "Welcome to WhatWeb! A tool for discovering the technologies used on any website."
+                        },
+                        new
+                        {
+                            Id = 6,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the domain name \\u2014 example: example.com \\u2014 to check its DNS records.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"dig is a public DNS query tool \\u2014 completely safe to use.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default shows A records. You can change the settings to view MX, NS, TXT, and others.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will analyze the DNS records and detect any insecure configurations.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch to get instant DNS results!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"The full DNS records will appear with TTL and record types.\"}]",
+                            ToolName = "dig",
+                            WelcomeText = "Welcome to dig! A tool for querying DNS records."
+                        },
+                        new
+                        {
+                            Id = 7,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the main domain \\u2014 example: example.com \\u2014 to discover all subdomains.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Subfinder works passively \\u2014 it does not connect to the target directly.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default uses all available sources.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will analyze the discovered subdomains and identify the most important targets.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch to start the discovery!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"The list of subdomains will appear here one by one.\"}]",
+                            ToolName = "Subfinder",
+                            WelcomeText = "Welcome to Subfinder! A tool for passively discovering subdomains."
+                        },
+                        new
+                        {
+                            Id = 8,
+                            StepsJson = "[{\"Order\":1,\"TargetSelector\":\"#onboarding-target\",\"Title\":\"\\uD83C\\uDFAF Target\",\"Message\":\"Enter the Docker image name \\u2014 example: nginx:latest \\u2014 to scan it for vulnerabilities.\"},{\"Order\":2,\"TargetSelector\":\"#onboarding-mode\",\"Title\":\"\\uD83D\\uDEE1\\uFE0F Security Mode\",\"Message\":\"Trivy scans images locally \\u2014 completely safe to use.\"},{\"Order\":3,\"TargetSelector\":\"#onboarding-profile\",\"Title\":\"\\uD83D\\uDCCB Scan Profile\",\"Message\":\"Default scans for known CVE vulnerabilities in all packages.\"},{\"Order\":4,\"TargetSelector\":\"#onboarding-ai\",\"Title\":\"\\uD83E\\uDD16 AI Analysis\",\"Message\":\"AI will summarize critical vulnerabilities and suggest safe alternative images.\"},{\"Order\":5,\"TargetSelector\":\"#onboarding-launch\",\"Title\":\"\\uD83D\\uDE80 Launch\",\"Message\":\"Click Launch to scan the image!\"},{\"Order\":6,\"TargetSelector\":\"#onboarding-console\",\"Title\":\"\\uD83D\\uDCBB Console\",\"Message\":\"The vulnerability table will appear here with the severity level for each one.\"}]",
+                            ToolName = "Trivy",
+                            WelcomeText = "Welcome to Trivy! A tool for scanning Docker images for security vulnerabilities."
+                        });
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.PolicyConsent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AcceptedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PolicyConsents");
+                });
+
             modelBuilder.Entity("PentestHub.API.Data.Models.Report", b =>
                 {
                     b.Property<int>("ReportId")
@@ -568,14 +1162,26 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<string>("ArgumentsProfile")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("ContainerId")
                         .HasColumnType("longtext");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("DockerImageDigest")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("RawOutput")
                         .HasColumnType("LONGTEXT");
+
+                    b.Property<string>("ResolvedIP")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("ScanMode")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -587,6 +1193,9 @@ namespace PentestHub.API.Migrations
 
                     b.Property<int>("ToolId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ToolVersion")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -601,6 +1210,177 @@ namespace PentestHub.API.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("ScanHistory");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.SubscriptionPlan", b =>
+                {
+                    b.Property<int>("PlanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("PlanId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DailyRequestLimit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("FeaturesJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("MonthlyRequestLimit")
+                        .HasColumnType("int");
+
+                    b.Property<long>("MonthlyTokenBudget")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<decimal>("PriceMonthly")
+                        .HasColumnType("DECIMAL(10,2)");
+
+                    b.Property<int>("RequestsPerHour")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RequestsPerMinute")
+                        .HasColumnType("int");
+
+                    b.HasKey("PlanId");
+
+                    b.ToTable("SubscriptionPlans");
+
+                    b.HasData(
+                        new
+                        {
+                            PlanId = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyRequestLimit = 10,
+                            Description = "Get started with AI-powered security analysis.",
+                            FeaturesJson = "[\"10 AI requests/day\",\"100 requests/month\",\"50K token budget\",\"Basic chat & scan analysis\"]",
+                            IsActive = true,
+                            MonthlyRequestLimit = 100,
+                            MonthlyTokenBudget = 50000L,
+                            Name = "Free",
+                            PriceMonthly = 0m,
+                            RequestsPerHour = 20,
+                            RequestsPerMinute = 2
+                        },
+                        new
+                        {
+                            PlanId = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyRequestLimit = 100,
+                            Description = "Full access for security professionals.",
+                            FeaturesJson = "[\"100 AI requests/day\",\"2,000 requests/month\",\"2M token budget\",\"Priority processing\",\"Full history\",\"PDF AI reports\"]",
+                            IsActive = true,
+                            MonthlyRequestLimit = 2000,
+                            MonthlyTokenBudget = 2000000L,
+                            Name = "Pro",
+                            PriceMonthly = 29m,
+                            RequestsPerHour = 200,
+                            RequestsPerMinute = 10
+                        },
+                        new
+                        {
+                            PlanId = 3,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyRequestLimit = -1,
+                            Description = "Unlimited AI for teams and enterprises.",
+                            FeaturesJson = "[\"Unlimited daily requests\",\"Unlimited monthly requests\",\"Unlimited token budget\",\"60 req/min rate limit\",\"Dedicated support\",\"Custom integrations\"]",
+                            IsActive = true,
+                            MonthlyRequestLimit = -1,
+                            MonthlyTokenBudget = -1L,
+                            Name = "Enterprise",
+                            PriceMonthly = 199m,
+                            RequestsPerHour = 1000,
+                            RequestsPerMinute = 60
+                        });
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.SystemSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("SystemSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Key = "DisableAllScans",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 37, DateTimeKind.Utc).AddTicks(9639),
+                            Value = "false"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Key = "MaxConcurrentScansPerUser",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 38, DateTimeKind.Utc).AddTicks(148),
+                            Value = "3"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Key = "MaxScansPerHourPerUser",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 38, DateTimeKind.Utc).AddTicks(149),
+                            Value = "20"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Key = "ScanTimeoutMinutes",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 38, DateTimeKind.Utc).AddTicks(150),
+                            Value = "5"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Key = "MaxOutputSizeBytes",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 38, DateTimeKind.Utc).AddTicks(151),
+                            Value = "5242880"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Key = "TrustedRegistryPrefix",
+                            UpdatedAt = new DateTime(2026, 3, 3, 19, 53, 39, 38, DateTimeKind.Utc).AddTicks(152),
+                            Value = "pentesthub/"
+                        });
                 });
 
             modelBuilder.Entity("PentestHub.API.Data.Models.Tool", b =>
@@ -647,6 +1427,10 @@ namespace PentestHub.API.Migrations
                     b.Property<bool>("RequiresDomainVerification")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("ToolName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -660,498 +1444,224 @@ namespace PentestHub.API.Migrations
                         new
                         {
                             ToolId = 1,
+                            AllowedTargets = "scanme.nmap.org",
                             Category = "Network",
                             Description = "Network mapper and port scanner",
+                            DockerImage = "pentesthub/nmap-tool:latest",
                             RequiresDomainVerification = true,
+                            Slug = "nmap",
                             ToolName = "Nmap"
                         },
                         new
                         {
                             ToolId = 2,
-                            Category = "Exploitation",
-                            Description = "Penetration testing framework",
-                            RequiresDomainVerification = false,
-                            ToolName = "Metasploit"
-                        },
-                        new
-                        {
-                            ToolId = 3,
-                            Category = "Web",
-                            Description = "Web application security testing",
-                            RequiresDomainVerification = false,
-                            ToolName = "Burp Suite"
-                        },
-                        new
-                        {
-                            ToolId = 4,
-                            Category = "Network",
-                            Description = "Network protocol analyzer",
-                            RequiresDomainVerification = false,
-                            ToolName = "Wireshark"
-                        },
-                        new
-                        {
-                            ToolId = 5,
-                            Category = "Wireless",
-                            Description = "WiFi security auditing",
-                            RequiresDomainVerification = false,
-                            ToolName = "Aircrack-ng"
-                        },
-                        new
-                        {
-                            ToolId = 6,
-                            Category = "Password",
-                            Description = "Password cracking",
-                            RequiresDomainVerification = false,
-                            ToolName = "John the Ripper"
-                        },
-                        new
-                        {
-                            ToolId = 7,
-                            Category = "Password",
-                            Description = "Advanced password recovery",
-                            RequiresDomainVerification = false,
-                            ToolName = "Hashcat"
-                        },
-                        new
-                        {
-                            ToolId = 8,
-                            Category = "Web",
-                            Description = "SQL injection tool",
+                            AllowedTargets = "testphp.vulnweb.com",
+                            Category = "Web Security",
+                            Description = "SQL injection detection tool",
+                            DockerImage = "pentesthub/sqlmap-tool:latest",
                             RequiresDomainVerification = true,
+                            Slug = "sqlmap",
                             ToolName = "SQLMap"
                         },
                         new
                         {
-                            ToolId = 9,
-                            Category = "Web",
-                            Description = "Web server scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Nikto"
+                            ToolId = 3,
+                            Category = "Web Security",
+                            Description = "Fast web fuzzer for content discovery",
+                            DockerImage = "pentesthub/ffuf-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "ffuf",
+                            ToolName = "ffuf"
                         },
                         new
                         {
-                            ToolId = 10,
-                            Category = "Web",
-                            Description = "Web app security scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "OWASP ZAP"
+                            ToolId = 5,
+                            Category = "Web Security",
+                            Description = "XSS vulnerability scanner",
+                            DockerImage = "pentesthub/dalfox-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "dalfox",
+                            ToolName = "Dalfox"
                         },
                         new
                         {
-                            ToolId = 11,
-                            Category = "Password",
-                            Description = "Network login cracker",
-                            RequiresDomainVerification = false,
-                            ToolName = "Hydra"
-                        },
-                        new
-                        {
-                            ToolId = 12,
-                            Category = "Vulnerability",
-                            Description = "Vulnerability scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Nessus"
-                        },
-                        new
-                        {
-                            ToolId = 13,
-                            Category = "Vulnerability",
-                            Description = "Vulnerability management",
-                            RequiresDomainVerification = false,
-                            ToolName = "OpenVAS"
-                        },
-                        new
-                        {
-                            ToolId = 14,
-                            Category = "Network",
-                            Description = "Fast port scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Masscan"
-                        },
-                        new
-                        {
-                            ToolId = 15,
-                            Category = "Web",
-                            Description = "Web content scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Dirb"
-                        },
-                        new
-                        {
-                            ToolId = 16,
-                            Category = "Web",
-                            Description = "Directory/file brute forcer",
-                            RequiresDomainVerification = false,
-                            ToolName = "Gobuster"
-                        },
-                        new
-                        {
-                            ToolId = 17,
-                            Category = "Vulnerability",
-                            Description = "Vulnerability scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Nuclei"
-                        },
-                        new
-                        {
-                            ToolId = 18,
-                            Category = "Reconnaissance",
-                            Description = "Subdomain discovery",
-                            RequiresDomainVerification = false,
-                            ToolName = "Subfinder"
-                        },
-                        new
-                        {
-                            ToolId = 19,
-                            Category = "Reconnaissance",
-                            Description = "In-depth attack surface mapping",
-                            RequiresDomainVerification = false,
-                            ToolName = "Amass"
-                        },
-                        new
-                        {
-                            ToolId = 20,
-                            Category = "Reconnaissance",
-                            Description = "Shodan search interface",
-                            RequiresDomainVerification = false,
-                            ToolName = "Shodan CLI"
-                        },
-                        new
-                        {
-                            ToolId = 21,
-                            Category = "Reconnaissance",
-                            Description = "Email/subdomain/people harvester",
-                            RequiresDomainVerification = false,
-                            ToolName = "TheHarvester"
-                        },
-                        new
-                        {
-                            ToolId = 22,
-                            Category = "Reconnaissance",
-                            Description = "Reconnaissance framework",
-                            RequiresDomainVerification = false,
-                            ToolName = "Recon-ng"
-                        },
-                        new
-                        {
-                            ToolId = 23,
-                            Category = "Reconnaissance",
-                            Description = "Link analysis tool",
-                            RequiresDomainVerification = false,
-                            ToolName = "Maltego"
-                        },
-                        new
-                        {
-                            ToolId = 24,
-                            Category = "Exploitation",
-                            Description = "Adversary simulation",
-                            RequiresDomainVerification = false,
-                            ToolName = "Cobalt Strike"
-                        },
-                        new
-                        {
-                            ToolId = 25,
-                            Category = "Exploitation",
-                            Description = "Post-exploitation framework",
-                            RequiresDomainVerification = false,
-                            ToolName = "Empire"
-                        },
-                        new
-                        {
-                            ToolId = 26,
-                            Category = "Post-Exploitation",
-                            Description = "Credential extraction",
-                            RequiresDomainVerification = false,
-                            ToolName = "Mimikatz"
-                        },
-                        new
-                        {
-                            ToolId = 27,
-                            Category = "Post-Exploitation",
-                            Description = "Active Directory analysis",
-                            RequiresDomainVerification = false,
-                            ToolName = "BloodHound"
-                        },
-                        new
-                        {
-                            ToolId = 28,
-                            Category = "Post-Exploitation",
-                            Description = "Network protocols library",
-                            RequiresDomainVerification = false,
-                            ToolName = "Impacket"
-                        },
-                        new
-                        {
-                            ToolId = 29,
-                            Category = "Post-Exploitation",
-                            Description = "LLMNR/NBT-NS poisoner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Responder"
-                        },
-                        new
-                        {
-                            ToolId = 30,
-                            Category = "Network",
-                            Description = "Network attack framework",
-                            RequiresDomainVerification = false,
-                            ToolName = "Bettercap"
-                        },
-                        new
-                        {
-                            ToolId = 31,
-                            Category = "Network",
-                            Description = "Network security tool",
-                            RequiresDomainVerification = false,
-                            ToolName = "Ettercap"
-                        },
-                        new
-                        {
-                            ToolId = 32,
-                            Category = "Network",
-                            Description = "Network monitor",
-                            RequiresDomainVerification = false,
-                            ToolName = "EtherApe"
-                        },
-                        new
-                        {
-                            ToolId = 33,
-                            Category = "Network",
-                            Description = "Packet analyzer",
-                            RequiresDomainVerification = false,
-                            ToolName = "Tcpdump"
-                        },
-                        new
-                        {
-                            ToolId = 34,
-                            Category = "Network",
-                            Description = "Network utility",
-                            RequiresDomainVerification = false,
-                            ToolName = "Netcat"
-                        },
-                        new
-                        {
-                            ToolId = 35,
-                            Category = "Network",
-                            Description = "Network relay",
-                            RequiresDomainVerification = false,
-                            ToolName = "Socat"
-                        },
-                        new
-                        {
-                            ToolId = 36,
-                            Category = "Web",
-                            Description = "SSL/TLS scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "SSLyze"
-                        },
-                        new
-                        {
-                            ToolId = 37,
-                            Category = "Web",
-                            Description = "SSL/TLS tester",
-                            RequiresDomainVerification = false,
-                            ToolName = "TestSSL"
-                        },
-                        new
-                        {
-                            ToolId = 38,
-                            Category = "Web",
-                            Description = "Web technology identifier",
-                            RequiresDomainVerification = false,
+                            ToolId = 6,
+                            Category = "Web Security",
+                            Description = "Web technology fingerprinting",
+                            DockerImage = "pentesthub/whatweb-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "whatweb",
                             ToolName = "WhatWeb"
                         },
                         new
                         {
-                            ToolId = 39,
-                            Category = "Web",
-                            Description = "WordPress vulnerability scanner",
+                            ToolId = 7,
+                            Category = "Network",
+                            Description = "DNS lookup utility",
+                            DockerImage = "pentesthub/dig-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "WPScan"
+                            Slug = "dig",
+                            ToolName = "dig"
                         },
                         new
                         {
-                            ToolId = 40,
-                            Category = "Web",
-                            Description = "XSS detection suite",
-                            RequiresDomainVerification = false,
-                            ToolName = "XSStrike"
+                            ToolId = 8,
+                            Category = "Network",
+                            Description = "DNS reconnaissance tool",
+                            DockerImage = "pentesthub/dnsrecon-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "dnsrecon",
+                            ToolName = "dnsrecon"
                         },
                         new
                         {
-                            ToolId = 41,
-                            Category = "Web",
-                            Description = "Command injection tool",
-                            RequiresDomainVerification = false,
-                            ToolName = "Commix"
+                            ToolId = 9,
+                            Category = "Network",
+                            Description = "SSL/TLS configuration tester",
+                            DockerImage = "pentesthub/testssl-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "testssl",
+                            ToolName = "TestSSL"
                         },
                         new
                         {
-                            ToolId = 42,
-                            Category = "Web",
-                            Description = "XXE injection tool",
-                            RequiresDomainVerification = false,
-                            ToolName = "XXEinjector"
+                            ToolId = 10,
+                            Category = "Reconnaissance",
+                            Description = "Passive subdomain discovery",
+                            DockerImage = "pentesthub/subfinder-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "subfinder",
+                            ToolName = "Subfinder"
                         },
                         new
                         {
-                            ToolId = 43,
-                            Category = "Web",
-                            Description = "JSON Web Token toolkit",
-                            RequiresDomainVerification = false,
-                            ToolName = "JWT Tool"
+                            ToolId = 11,
+                            Category = "Reconnaissance",
+                            Description = "Attack surface mapping (passive)",
+                            DockerImage = "pentesthub/amass-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "amass",
+                            ToolName = "Amass"
                         },
                         new
                         {
-                            ToolId = 44,
-                            Category = "Code Analysis",
-                            Description = "Git secrets scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "GitLeaks"
+                            ToolId = 12,
+                            Category = "Reconnaissance",
+                            Description = "Email and subdomain harvester",
+                            DockerImage = "pentesthub/theharvester-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "theharvester",
+                            ToolName = "TheHarvester"
                         },
                         new
                         {
-                            ToolId = 45,
-                            Category = "Code Analysis",
-                            Description = "Git credential scanner",
+                            ToolId = 13,
+                            Category = "Auth & Crypto",
+                            Description = "Password hash analyzer (offline)",
+                            DockerImage = "pentesthub/john-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "TruffleHog"
+                            Slug = "john",
+                            ToolName = "John"
                         },
                         new
                         {
-                            ToolId = 46,
-                            Category = "Code Analysis",
-                            Description = "Python security linter",
+                            ToolId = 14,
+                            Category = "Auth & Crypto",
+                            Description = "JWT token security analyzer",
+                            DockerImage = "pentesthub/jwt-analyzer-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Bandit"
+                            Slug = "jwt-analyzer",
+                            ToolName = "jwt-analyzer"
                         },
                         new
                         {
-                            ToolId = 47,
-                            Category = "Code Analysis",
-                            Description = "Static analysis tool",
+                            ToolId = 15,
+                            Category = "Auth & Crypto",
+                            Description = "Cryptographic analysis toolkit",
+                            DockerImage = "pentesthub/crypto-toolkit:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Semgrep"
+                            Slug = "crypto-toolkit",
+                            ToolName = "crypto-toolkit"
                         },
                         new
                         {
-                            ToolId = 48,
-                            Category = "Code Analysis",
-                            Description = "Code quality and security",
+                            ToolId = 16,
+                            Category = "File Analysis",
+                            Description = "Extract printable strings from files",
+                            DockerImage = "pentesthub/strings-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "SonarQube"
+                            Slug = "strings",
+                            ToolName = "strings"
                         },
                         new
                         {
-                            ToolId = 49,
-                            Category = "Code Analysis",
-                            Description = "JavaScript dependency checker",
+                            ToolId = 17,
+                            Category = "File Analysis",
+                            Description = "File metadata extractor",
+                            DockerImage = "pentesthub/exiftool-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Retire.js"
+                            Slug = "exiftool",
+                            ToolName = "exiftool"
                         },
                         new
                         {
-                            ToolId = 50,
-                            Category = "Code Analysis",
-                            Description = "Vulnerability scanner",
+                            ToolId = 18,
+                            Category = "File Analysis",
+                            Description = "File signature validator",
+                            DockerImage = "pentesthub/file-signature-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Snyk"
+                            Slug = "file-signature",
+                            ToolName = "file-signature"
                         },
                         new
                         {
-                            ToolId = 51,
-                            Category = "Container",
-                            Description = "Docker security checker",
+                            ToolId = 19,
+                            Category = "File Analysis",
+                            Description = "Entropy analysis for binary files",
+                            DockerImage = "pentesthub/entropy-analyzer-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Docker Bench"
+                            Slug = "entropy-analyzer",
+                            ToolName = "entropy-analyzer"
                         },
                         new
                         {
-                            ToolId = 52,
-                            Category = "Container",
-                            Description = "Kubernetes security checker",
+                            ToolId = 20,
+                            Category = "File Analysis",
+                            Description = "PE file structure analyzer",
+                            DockerImage = "pentesthub/pe-analyzer-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Kube-bench"
+                            Slug = "pe-analyzer",
+                            ToolName = "pe-analyzer"
                         },
                         new
                         {
-                            ToolId = 53,
-                            Category = "Container",
-                            Description = "Kubernetes penetration tool",
+                            ToolId = 21,
+                            Category = "API Security",
+                            Description = "OpenAPI specification validator",
+                            DockerImage = "pentesthub/openapi-parser-tool:latest",
                             RequiresDomainVerification = false,
-                            ToolName = "Kube-hunter"
+                            Slug = "openapi-parser",
+                            ToolName = "openapi-parser"
                         },
                         new
                         {
-                            ToolId = 54,
-                            Category = "Container",
-                            Description = "Container scanner",
+                            ToolId = 22,
+                            Category = "API Security",
+                            Description = "GraphQL introspection & security checker",
+                            DockerImage = "pentesthub/graphql-checker-tool:latest",
+                            RequiresDomainVerification = true,
+                            Slug = "graphql-checker",
+                            ToolName = "graphql-checker"
+                        },
+                        new
+                        {
+                            ToolId = 23,
+                            Category = "DevSecOps",
+                            Description = "Container image vulnerability scanner",
+                            DockerImage = "pentesthub/trivy-tool:latest",
                             RequiresDomainVerification = false,
+                            Slug = "trivy",
                             ToolName = "Trivy"
-                        },
-                        new
-                        {
-                            ToolId = 55,
-                            Category = "Container",
-                            Description = "Container vulnerability scanner",
-                            RequiresDomainVerification = false,
-                            ToolName = "Clair"
-                        },
-                        new
-                        {
-                            ToolId = 56,
-                            Category = "System",
-                            Description = "Security auditing tool",
-                            RequiresDomainVerification = false,
-                            ToolName = "Lynis"
-                        },
-                        new
-                        {
-                            ToolId = 57,
-                            Category = "System",
-                            Description = "Rootkit detector",
-                            RequiresDomainVerification = false,
-                            ToolName = "Chkrootkit"
-                        },
-                        new
-                        {
-                            ToolId = 58,
-                            Category = "System",
-                            Description = "Rootkit hunter",
-                            RequiresDomainVerification = false,
-                            ToolName = "Rkhunter"
-                        },
-                        new
-                        {
-                            ToolId = 59,
-                            Category = "System",
-                            Description = "Intrusion prevention",
-                            RequiresDomainVerification = false,
-                            ToolName = "Fail2ban"
-                        },
-                        new
-                        {
-                            ToolId = 60,
-                            Category = "System",
-                            Description = "Intrusion detection",
-                            RequiresDomainVerification = false,
-                            ToolName = "Snort"
-                        },
-                        new
-                        {
-                            ToolId = 61,
-                            Category = "System",
-                            Description = "Network security monitoring",
-                            RequiresDomainVerification = false,
-                            ToolName = "Suricata"
-                        },
-                        new
-                        {
-                            ToolId = 62,
-                            Category = "System",
-                            Description = "Network analysis framework",
-                            RequiresDomainVerification = false,
-                            ToolName = "Zeek"
                         });
                 });
 
@@ -1215,6 +1725,13 @@ namespace PentestHub.API.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("GithubUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsFirstTimeUser")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<bool>("IsTwoFactorEnabled")
                         .HasColumnType("tinyint(1)");
 
@@ -1223,6 +1740,10 @@ namespace PentestHub.API.Migrations
 
                     b.Property<DateTime?>("LastLogin")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LinkedinUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1254,8 +1775,16 @@ namespace PentestHub.API.Migrations
                     b.Property<int>("Streak")
                         .HasColumnType("int");
 
+                    b.Property<string>("TwitterUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("TwoFactorSecret")
                         .HasColumnType("longtext");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("UserId");
 
@@ -1284,16 +1813,164 @@ namespace PentestHub.API.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UserId1")
+                        .HasColumnType("int");
+
                     b.HasKey("UserBadgeId");
 
                     b.HasIndex("BadgeId");
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("UserId1");
+
                     b.ToTable("UserBadges");
                 });
 
+            modelBuilder.Entity("PentestHub.API.Data.Models.UserFollow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("FollowedId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FollowerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FollowedId");
+
+                    b.HasIndex("FollowerId", "FollowedId")
+                        .IsUnique();
+
+                    b.ToTable("UserFollows");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.UserSubscription", b =>
+                {
+                    b.Property<int>("SubscriptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("SubscriptionId"));
+
+                    b.Property<DateTime>("BillingCycleStart")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ExternalSubscriptionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SubscriptionId");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("UserId", "IsActive");
+
+                    b.ToTable("UserSubscriptions");
+                });
+
             modelBuilder.Entity("PentestHub.API.Data.Models.AIConversation", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIRateLimit", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIUsageLog", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AIUsageSummary", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AbuseFlag", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.ActiveLabInstance", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.AuditLog", b =>
                 {
                     b.HasOne("PentestHub.API.Data.Models.User", "User")
                         .WithMany()
@@ -1313,6 +1990,16 @@ namespace PentestHub.API.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.GlobalTargetWhitelist", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "AddedByUser")
+                        .WithMany()
+                        .HasForeignKey("AddedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("AddedByUser");
                 });
 
             modelBuilder.Entity("PentestHub.API.Data.Models.LabInstance", b =>
@@ -1354,6 +2041,17 @@ namespace PentestHub.API.Migrations
                 });
 
             modelBuilder.Entity("PentestHub.API.Data.Models.Notification", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.PolicyConsent", b =>
                 {
                     b.HasOne("PentestHub.API.Data.Models.User", "User")
                         .WithMany()
@@ -1445,9 +2143,60 @@ namespace PentestHub.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PentestHub.API.Data.Models.User", null)
+                        .WithMany("UserBadges")
+                        .HasForeignKey("UserId1");
+
                     b.Navigation("Badge");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.UserFollow", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.User", "Followed")
+                        .WithMany("Followers")
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PentestHub.API.Data.Models.User", "Follower")
+                        .WithMany("Following")
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Followed");
+
+                    b.Navigation("Follower");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.UserSubscription", b =>
+                {
+                    b.HasOne("PentestHub.API.Data.Models.SubscriptionPlan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PentestHub.API.Data.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PentestHub.API.Data.Models.User", b =>
+                {
+                    b.Navigation("Followers");
+
+                    b.Navigation("Following");
+
+                    b.Navigation("UserBadges");
                 });
 #pragma warning restore 612, 618
         }

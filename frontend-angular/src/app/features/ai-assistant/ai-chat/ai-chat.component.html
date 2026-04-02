@@ -20,7 +20,7 @@
 
         <!-- Messages Area -->
         <div class="flex-1 overflow-y-auto p-6 space-y-6" #scrollContainer (scroll)="onScroll($event)">
-            <div *ngFor="let msg of messages" class="flex items-start gap-4"
+            <div *ngFor="let msg of messages; let last = last" class="flex items-start gap-4"
                 [ngClass]="{'flex-row-reverse': msg.role === 'user'}">
                 <!-- Avatar -->
                 <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm"
@@ -33,7 +33,9 @@
                     [ngClass]="msg.role === 'user' 
                         ? 'bg-indigo-600 text-white rounded-tr-none border-indigo-500' 
                         : 'bg-gray-50 dark:bg-gray-700/50 text-gray-800 dark:text-gray-200 rounded-tl-none border-gray-100 dark:border-gray-600'">
-                    <p class="whitespace-pre-wrap leading-relaxed">{{ msg.content }}</p>
+                    <p class="whitespace-pre-wrap leading-relaxed">{{ msg.content }}<span
+                            *ngIf="isStreaming && last && msg.role === 'assistant'" class="streaming-cursor">▋</span>
+                    </p>
                     <span class="text-[10px] opacity-70 mt-1 block"
                         [ngClass]="msg.role === 'user' ? 'text-indigo-200' : 'text-gray-400'">
                         {{ msg.timestamp | date:'shortTime' }}
@@ -57,7 +59,7 @@
         </div>
 
         <!-- Recommendations Section -->
-        <div *ngIf="messages.length < 3 && !loading"
+        <div *ngIf="messages.length < 3 && !loading && !isStreaming"
             class="px-6 py-4 border-t border-gray-100 dark:border-gray-700/50 bg-gray-50/50 dark:bg-gray-800/50">
             <p class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">Suggested
                 Topics</p>
@@ -95,22 +97,49 @@
                 <!-- Hidden File Input -->
                 <input type="file" #fileInput (change)="onFileSelected($event)" accept=".pdf,.txt" class="hidden" />
 
-                <!-- Attachment Button -->
-                <button (click)="fileInput.click()" [disabled]="loading"
-                    class="absolute left-2 p-2 text-gray-400 hover:text-indigo-500 transition-colors disabled:opacity-50">
-                    <ng-icon name="lucidePaperclip" class="w-5 h-5"></ng-icon>
-                </button>
+                <!-- ════ LIMIT EXCEEDED: show upgrade banner, hide input ════ -->
+                <div *ngIf="isLimitExceeded" class="w-full text-center py-4">
+                    <div
+                        class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/50 rounded-2xl px-6 py-4">
+                        <p class="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">🚫 AI Chat Limit Reached
+                        </p>
+                        <p class="text-xs text-red-600 dark:text-red-400 mb-3">{{ limitMessage }}</p>
+                        <a routerLink="/plans"
+                            class="inline-block px-5 py-2 text-sm font-semibold rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow hover:opacity-90 transition-opacity">
+                            Upgrade Plan →
+                        </a>
+                    </div>
+                </div>
 
-                <input type="text" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()"
-                    placeholder="Type your security question..."
-                    class="w-full pl-12 pr-14 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all placeholder-gray-400 dark:placeholder-gray-500"
-                    [disabled]="loading" />
-                <button (click)="sendMessage()" [disabled]="(!newMessage.trim() && !selectedFile) || loading"
-                    class="absolute right-2 p-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transform active:scale-95">
-                    <ng-icon name="lucideSend" class="w-5 h-5 ml-0.5"></ng-icon>
-                </button>
+                <!-- ════ NORMAL: input + send/stop ════ -->
+                <ng-container *ngIf="!isLimitExceeded">
+                    <!-- Attachment Button -->
+                    <button (click)="fileInput.click()" [disabled]="loading"
+                        class="absolute left-2 p-2 text-gray-400 hover:text-indigo-500 transition-colors disabled:opacity-50">
+                        <ng-icon name="lucidePaperclip" class="w-5 h-5"></ng-icon>
+                    </button>
+
+                    <input type="text" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()"
+                        placeholder="Type your security question..."
+                        class="w-full pl-12 pr-14 py-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all placeholder-gray-400 dark:placeholder-gray-500"
+                        [disabled]="loading || isStreaming" />
+
+                    <!-- Stop button while streaming -->
+                    <button *ngIf="isStreaming" (click)="stopStream()"
+                        class="absolute right-2 p-2 bg-red-500 hover:bg-red-600 text-white rounded-full transition-all shadow-md"
+                        title="Stop generating">
+                        <ng-icon name="lucideSquare" class="w-5 h-5"></ng-icon>
+                    </button>
+
+                    <!-- Send button when not streaming -->
+                    <button *ngIf="!isStreaming" (click)="sendMessage()"
+                        [disabled]="(!newMessage.trim() && !selectedFile) || loading"
+                        class="absolute right-2 p-2 bg-purple-600 hover:bg-purple-700 text-white rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transform active:scale-95">
+                        <ng-icon name="lucideSend" class="w-5 h-5 ml-0.5"></ng-icon>
+                    </button>
+                </ng-container>
             </div>
-            <p class="text-xs text-center text-gray-400 mt-2">
+            <p *ngIf="!isLimitExceeded" class="text-xs text-center text-gray-400 mt-2">
                 AI can make mistakes. Please verify critical security information.
             </p>
         </div>

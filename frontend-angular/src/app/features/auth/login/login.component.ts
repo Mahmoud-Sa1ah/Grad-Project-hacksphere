@@ -98,7 +98,7 @@ export class LoginComponent implements OnInit {
     } else {
       if (!this.tempUserId) return;
       this.authService.verifyTwoFactorLogin(this.tempUserId, this.otpCode).subscribe({
-        next: (response) => {
+        next: () => {
           this.loading = false;
           this.toastr.success('Login successful!');
           this.router.navigate(['/dashboard']);

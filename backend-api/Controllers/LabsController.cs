@@ -25,14 +25,19 @@ public class LabsController : ControllerBase
         return Ok(labs);
     }
 
+    [HttpGet("slug/{slug}")]
+    public async Task<IActionResult> GetLabBySlug(string slug)
+    {
+        var lab = await _labService.GetLabBySlugAsync(slug);
+        if (lab == null) return NotFound();
+        return Ok(lab);
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetLab(int id)
     {
         var lab = await _labService.GetLabByIdAsync(id);
-        if (lab == null)
-        {
-            return NotFound();
-        }
+        if (lab == null) return NotFound();
         return Ok(lab);
     }
 
@@ -40,10 +45,10 @@ public class LabsController : ControllerBase
     public async Task<IActionResult> SubmitLabResult(int id, [FromBody] LabSubmissionDto dto)
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
-        
+
         // Use flag if provided, otherwise fall back to details
         var submission = !string.IsNullOrEmpty(dto.Flag) ? dto.Flag : dto.Details;
-        
+
         try
         {
             var result = await _labService.SubmitLabResultAsync(userId, id, submission);
@@ -77,6 +82,13 @@ public class LabsController : ControllerBase
     public async Task<IActionResult> GetUserResults()
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        var results = await _labService.GetUserLabResultsAsync(userId);
+        return Ok(results);
+    }
+
+    [HttpGet("results/{userId}")]
+    public async Task<IActionResult> GetUserResultsByUserId(int userId)
+    {
         var results = await _labService.GetUserLabResultsAsync(userId);
         return Ok(results);
     }
@@ -118,6 +130,14 @@ public class LabsController : ControllerBase
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
         var sessions = await _labService.GetActiveLabSessionsAsync(userId);
         return Ok(sessions);
+    }
+
+    [HttpGet("{id}/status")]
+    public async Task<IActionResult> GetLabStatus(int id)
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0");
+        var status = await _labService.GetLabStatusAsync(userId, id);
+        return Ok(status);
     }
 }
 

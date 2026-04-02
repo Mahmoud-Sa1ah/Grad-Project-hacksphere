@@ -13,7 +13,7 @@ public interface ILabRepository
     Task<IEnumerable<Badge>> GetAllBadgesAsync();
     Task<IEnumerable<int>> GetUserBadgeIdsAsync(int userId);
     Task AddUserBadgeAsync(UserBadge userBadge);
-    
+
     // Lab Instances
     Task<LabInstance?> GetLabInstanceAsync(int userId, int labId);
     Task AddLabInstanceAsync(LabInstance instance);
@@ -21,4 +21,5 @@ public interface ILabRepository
     Task<List<LabInstance>> GetActiveLabInstancesAsync(int userId);
 
     Task SaveChangesAsync();
+    Task<Lab?> GetBySlugAsync(string slug);
 }

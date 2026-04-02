@@ -1,0 +1,107 @@
+<!-- Overlay -->
+<div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
+
+    <!-- Modal Container -->
+    <div
+        class="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in duration-300">
+
+        <!-- Fixed Header -->
+        <div
+            class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50 dark:bg-slate-900">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-100 dark:bg-blue-500/20 rounded-lg text-blue-600 dark:text-blue-400">
+                    <ng-icon name="lucideShieldAlert" size="24"></ng-icon>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white leading-tight">Privacy Policy & Terms of
+                        Service</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">🔐 HachSphere</p>
+                </div>
+            </div>
+            <button (click)="onClose()"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 p-2 rounded-lg border border-transparent dark:border-slate-700">
+                <ng-icon name="lucideX" size="20"></ng-icon>
+            </button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="p-6 md:p-8 overflow-y-auto space-y-8 text-slate-600 dark:text-slate-300">
+
+            <section class="space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span
+                        class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm flex items-center justify-center font-mono">1</span>
+                    Data Collection & Usage
+                </h3>
+                <p class="leading-relaxed">To provide a secure and functional lab environment, we collect the following:
+                </p>
+                <ul class="list-disc list-inside space-y-2 ml-2">
+                    <li><strong class="text-slate-800 dark:text-slate-200">Account Information:</strong> Name, email
+                        address, and registration date.</li>
+                    <li><strong class="text-slate-800 dark:text-slate-200">Lab Activity Logs:</strong> We monitor and
+                        log commands executed within our hosted containers for educational assessment and security
+                        auditing purposes only.</li>
+                    <li><strong class="text-slate-800 dark:text-slate-200">Authentication Cookies:</strong> We use
+                        essential cookies to maintain your session and record your consent to these terms.</li>
+                </ul>
+            </section>
+
+            <section class="space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span
+                        class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm flex items-center justify-center font-mono">2</span>
+                    Ethical Use & Legal Disclaimer
+                </h3>
+                <ul class="list-disc list-inside space-y-2 ml-2">
+                    <li><strong class="text-slate-800 dark:text-slate-200">Educational Purpose Only:</strong> All labs
+                        and tools provided on HachSphere are strictly for authorized ethical hacking and learning.</li>
+                    <li><strong class="text-slate-800 dark:text-slate-200">No External Attacks:</strong> Users are
+                        strictly prohibited from using techniques learned here against any target outside the assigned
+                        lab environment.</li>
+                    <li><strong class="text-slate-800 dark:text-slate-200">User Liability:</strong> You assume full
+                        legal responsibility for your actions. HachSphere is not liable for any misuse or damage caused
+                        by the tools provided.</li>
+                </ul>
+            </section>
+
+            <section class="space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span
+                        class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm flex items-center justify-center font-mono">3</span>
+                    Environment Isolation
+                </h3>
+                <p class="leading-relaxed">All lab instances are deployed in <strong>Isolated Docker Networks</strong>.
+                </p>
+                <p class="leading-relaxed">Temporary data generated during a lab session is automatically purged upon
+                    <strong>Instance Expiration</strong> to ensure data privacy.
+                </p>
+            </section>
+
+            <section class="space-y-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span
+                        class="w-6 h-6 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm flex items-center justify-center font-mono">4</span>
+                    Third-Party Sharing
+                </h3>
+                <p class="leading-relaxed">We do not sell, trade, or share your personal data with third parties. Your
+                    progress and logs are private to your account and our administrative team.</p>
+            </section>
+
+        </div>
+
+        <!-- Fixed Footer -->
+        <div
+            class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shrink-0 flex items-center justify-end gap-3">
+            <button (click)="onClose()"
+                class="px-5 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                Close
+            </button>
+            <button (click)="onAccept()"
+                class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                <ng-icon name="lucideCheck" size="18"></ng-icon>
+                I Understand & Accept
+            </button>
+        </div>
+
+    </div>
+</div>

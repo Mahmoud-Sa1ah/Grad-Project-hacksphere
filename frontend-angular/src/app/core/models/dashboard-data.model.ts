@@ -2,6 +2,7 @@ export interface DashboardData {
     recentScans: Array<{
         scanId: number;
         toolName: string;
+        toolSlug: string;
         target: string;
         createdAt: string;
         hasAISummary: boolean;
@@ -10,6 +11,7 @@ export interface DashboardData {
         scanId: number;
         toolId: number;
         toolName: string;
+        toolSlug: string;
         target: string;
         createdAt: string;
         status: string;

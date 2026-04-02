@@ -1,0 +1,79 @@
+<div
+    class="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-xl overflow-hidden flex flex-col shadow-sm">
+    <div *ngIf="editor"
+        class="flex items-center flex-wrap gap-1 p-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+        <button (click)="editor.chain().focus().toggleBold().run()" [class.is-active]="editor.isActive('bold')"
+            class="editor-btn" title="Bold">
+            <ng-icon name="lucideBold" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleItalic().run()" [class.is-active]="editor.isActive('italic')"
+            class="editor-btn" title="Italic">
+            <ng-icon name="lucideItalic" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleStrike().run()" [class.is-active]="editor.isActive('strike')"
+            class="editor-btn" title="Strike">
+            <ng-icon name="lucideStrikethrough" size="16"></ng-icon>
+        </button>
+
+        <div class="h-4 w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+
+        <button (click)="editor.chain().focus().toggleHeading({ level: 1 }).run()"
+            [class.is-active]="editor.isActive('heading', { level: 1 })" class="editor-btn" title="Heading 1">
+            <ng-icon name="lucideHeading1" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleHeading({ level: 2 }).run()"
+            [class.is-active]="editor.isActive('heading', { level: 2 })" class="editor-btn" title="Heading 2">
+            <ng-icon name="lucideHeading2" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleBulletList().run()"
+            [class.is-active]="editor.isActive('bulletList')" class="editor-btn" title="Bullet List">
+            <ng-icon name="lucideList" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleOrderedList().run()"
+            [class.is-active]="editor.isActive('orderedList')" class="editor-btn" title="Ordered List">
+            <ng-icon name="lucideListOrdered" size="16"></ng-icon>
+        </button>
+        <button (click)="editor.chain().focus().toggleBlockquote().run()"
+            [class.is-active]="editor.isActive('blockquote')" class="editor-btn" title="Quote">
+            <ng-icon name="lucideQuote" size="16"></ng-icon>
+        </button>
+
+        <div class="h-4 w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+
+        <button (click)="triggerImageUpload()" class="editor-btn" title="Insert Image">
+            <ng-icon name="lucideImage" size="16"></ng-icon>
+        </button>
+
+        <input type="file" #fileInput class="hidden" accept="image/*" (change)="onFileSelected($event)">
+
+        <button (click)="editor.chain().focus().toggleCode().run()" [class.is-active]="editor.isActive('code')"
+            class="editor-btn" title="Inline Code">
+            <ng-icon name="lucideCode" size="16"></ng-icon>
+        </button>
+
+        <button (click)="editor.chain().focus().toggleCodeBlock().run()"
+            [class.is-active]="editor.isActive('codeBlock')" class="editor-btn" title="Code Block"
+            [ngClass]="{'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400': editor.isActive('codeBlock')}">
+            <ng-icon name="lucideTerminal" size="16"></ng-icon>
+        </button>
+
+        <select *ngIf="editor.isActive('codeBlock')" [ngModel]="editor.getAttributes('codeBlock')['language']"
+            (ngModelChange)="editor.chain().focus().updateAttributes('codeBlock', { language: $event }).run()"
+            class="ml-2 text-xs bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 py-1 px-2 rounded focus:outline-none focus:border-blue-500 dark:focus:border-blue-400">
+            <option value="plaintext">Plain Text</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="csharp">C#</option>
+            <option value="python">Python</option>
+            <option value="bash">Bash</option>
+            <option value="json">JSON</option>
+            <option value="sql">SQL</option>
+        </select>
+    </div>
+
+    <div class="flex-1 bg-white dark:bg-gray-800 relative editor-container">
+        <tiptap-editor [editor]="editor"></tiptap-editor>
+    </div>
+</div>

@@ -15,34 +15,33 @@
                 <div class="relative group">
                     <div
                         class="w-32 h-32 rounded-full border-4 border-white dark:border-space-light bg-space-dark overflow-hidden shadow-2xl relative z-10">
-                        @if (authService.currentUserValue?.profilePhoto) {
+                        @if (isMyProfile && authService.currentUserValue?.profilePhoto) {
                         <img [src]="authService.currentUserValue?.profilePhoto"
                             [alt]="authService.currentUserValue?.name" class="w-full h-full object-cover">
+                        } @else if (!isMyProfile && publicUser?.profilePhoto) {
+                        <img [src]="publicUser?.profilePhoto" [alt]="publicUser?.name"
+                            class="w-full h-full object-cover">
                         } @else {
                         <div
                             class="w-full h-full flex items-center justify-center bg-gradient-to-br from-sky-500 to-blue-700 text-white text-4xl font-bold">
-                            {{ (authService.currentUserValue?.name?.charAt(0) || 'U').toUpperCase() }}
+                            {{ ((isMyProfile ? authService.currentUserValue?.name : publicUser?.name)?.charAt(0) ||
+                            'U').toUpperCase() }}
                         </div>
                         }
                     </div>
-                    <div class="absolute -bottom-2 -right-2 bg-green-500 w-6 h-6 rounded-full border-4 border-white dark:border-space-light z-20"
-                        title="Online"></div>
                 </div>
 
                 <!-- User Info -->
                 <div class="flex-1 pt-16 md:pt-16 pb-2 min-w-0">
                     <div class="flex flex-col md:flex-row md:items-center gap-4 mb-2">
                         <h1 class="text-3xl font-bold text-gray-900 dark:text-white truncate">
-                            {{ authService.currentUserValue?.name || 'User' }}
+                            {{ (isMyProfile ? authService.currentUserValue?.name : publicUser?.name) || 'User' }}
                         </h1>
                         <div class="flex items-center gap-2">
-                            <span
-                                class="px-2 py-0.5 rounded text-xs font-mono bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700">
-                                [0x9]
-                            </span>
+
                             <span
                                 class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                {{ authService.currentUserValue?.role || 'Student' }}
+                                {{ getHackerTitle() }}
                             </span>
                             <span
                                 class="flex items-center gap-1 px-2 py-0.5 rounded text-xs text-gray-600 dark:text-gray-400">
@@ -52,26 +51,54 @@
                     </div>
 
                     <p class="text-gray-600 dark:text-gray-400 mb-4 max-w-2xl whitespace-pre-wrap">
-                        {{ authService.currentUserValue?.bio || "Cybersecurity enthusiast and learner. Passionate about
-                        ethical hacking and network defense." }}
+                        {{ (isMyProfile ? authService.currentUserValue?.bio : publicUser?.bio) || (isMyProfile ?
+                        "Cybersecurity enthusiast and learner. Passionate about ethical hacking and network defense." :
+                        "No bio provided.") }}
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-6">
-                        <span class="flex items-center gap-1 hover:text-sky-500 cursor-pointer transition-colors">
-                            <ng-icon name="lucideFlame" size="16" class="text-orange-500"></ng-icon>
-                            <span class="font-bold text-gray-900 dark:text-white">0</span> Following
-                        </span>
-                        <span class="flex items-center gap-1 hover:text-sky-500 cursor-pointer transition-colors">
-                            <div
-                                class="w-4 h-4 rounded-full bg-sky-500 flex items-center justify-center text-[10px] text-white font-bold">
-                                1</div>
-                            <span class="font-bold text-gray-900 dark:text-white">1</span> Followers
-                        </span>
+                    <div class="flex items-center gap-6 mb-6">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-gray-900 dark:text-white font-bold">{{ followerCount }}</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm">Followers</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-gray-900 dark:text-white font-bold">{{ followingCount }}</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-sm">Following</span>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex flex-wrap items-center gap-6 text-sm text-gray-600 dark:text-gray-400 mb-6 font-medium">
+                        @if (socials.githubUrl) {
+                        <a [href]="socials.githubUrl" target="_blank"
+                            class="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+                            <ng-icon name="lucideGithub" size="18"></ng-icon> GitHub
+                        </a>
+                        }
+                        @if (socials.twitterUrl) {
+                        <a [href]="socials.twitterUrl" target="_blank"
+                            class="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+                            <ng-icon name="lucideTwitter" size="18"></ng-icon> Twitter
+                        </a>
+                        }
+                        @if (socials.linkedinUrl) {
+                        <a [href]="socials.linkedinUrl" target="_blank"
+                            class="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+                            <ng-icon name="lucideLinkedin" size="18"></ng-icon> LinkedIn
+                        </a>
+                        }
+                        @if (socials.websiteUrl) {
+                        <a [href]="socials.websiteUrl" target="_blank"
+                            class="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors">
+                            <ng-icon name="lucideGlobe" size="18"></ng-icon> Website
+                        </a>
+                        }
                     </div>
 
                     <!-- Action Buttons -->
                     <div class="flex flex-wrap gap-3">
-                        <button
+                        @if (isMyProfile) {
+                        <button (click)="toggleEditSocials()"
                             class="px-4 py-2 bg-transparent border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium">
                             Add Socials
                         </button>
@@ -79,11 +106,66 @@
                             class="px-4 py-2 bg-transparent border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium flex items-center gap-2">
                             <ng-icon name="lucideSettings" size="16"></ng-icon> Edit Profile
                         </a>
-                        <button
+                        <button (click)="shareProfile()"
                             class="px-4 py-2 bg-transparent border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:border-gray-400 dark:hover:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm font-medium flex items-center gap-2">
-                            <ng-icon name="lucideShare2" size="16"></ng-icon> Share badges
+                            <ng-icon name="lucideShare2" size="16"></ng-icon> Share Profile
                         </button>
+                        } @else {
+                        <button (click)="toggleFollow()"
+                            class="px-6 py-2 rounded-lg font-bold text-sm transition-all duration-300 flex items-center gap-2"
+                            [ngClass]="isFollowing
+                                ? 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-red-500/10 hover:text-red-500 border border-transparent hover:border-red-500/50'
+                                : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-500/20'">
+                            <ng-icon [name]="isFollowing ? 'lucideUserMinus' : 'lucideUserPlus'" size="18"></ng-icon>
+                            {{ isFollowing ? 'Following' : 'Follow' }}
+                        </button>
+                        }
                     </div>
+
+                    <!-- Social Links Editing (Inline) -->
+                    @if (isEditingSocials && isMyProfile) {
+                    <div
+                        class="mt-6 p-5 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700 w-full relative z-20">
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white mb-4">Edit Social Links</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">GitHub
+                                    URL</label>
+                                <input type="text" [(ngModel)]="socials.githubUrl"
+                                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="https://github.com/your-username">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">Twitter
+                                    URL</label>
+                                <input type="text" [(ngModel)]="socials.twitterUrl"
+                                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="https://twitter.com/your-username">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">LinkedIn
+                                    URL</label>
+                                <input type="text" [(ngModel)]="socials.linkedinUrl"
+                                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="https://linkedin.com/in/your-username">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1">Website
+                                    URL</label>
+                                <input type="text" [(ngModel)]="socials.websiteUrl"
+                                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    placeholder="https://your-website.com">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-3 mt-4">
+                            <button (click)="toggleEditSocials()"
+                                class="text-sm font-medium text-gray-600 dark:text-gray-400">Cancel</button>
+                            <button (click)="updateSocials()"
+                                class="px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-lg">Save
+                                Socials</button>
+                        </div>
+                    </div>
+                    }
                 </div>
 
                 <!-- Stats Cards -->
@@ -195,7 +277,8 @@
         }
         } @else {
         <div class="col-span-full py-12 text-center text-gray-500 dark:text-gray-400">
-            You haven't completed any labs yet.
+            {{ isMyProfile ? "You haven't completed any labs yet. Start your first challenge to appear here!" : "This
+            user hasn't completed any labs yet." }}
         </div>
         }
     </div>
@@ -204,21 +287,28 @@
         @if (stats?.badges && stats!.badges.length > 0) {
         @for (badge of stats!.badges; track badge.badgeId) {
         <div
-            class="bg-white dark:bg-space-light rounded-xl p-5 border border-gray-200 dark:border-space-secondary hover:border-purple-500 dark:hover:border-purple-500 transition-colors group cursor-pointer flex flex-col items-center text-center">
-            <div class="p-4 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mb-4 shadow-lg">
+            class="bg-white dark:bg-space-light rounded-xl p-5 border border-gray-200 dark:border-space-secondary hover:border-purple-500 dark:hover:border-purple-500 transition-colors group flex flex-col items-center text-center relative">
+            <button (click)="shareBadge(badge)"
+                class="absolute top-3 right-3 p-2 text-gray-400 hover:text-purple-500 transition-colors"
+                title="Share Badge">
+                <ng-icon name="lucideShare2" size="18"></ng-icon>
+            </button>
+            <div
+                class="p-4 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full mb-4 shadow-lg group-hover:scale-110 transition-transform">
                 <ng-icon name="lucideAward" class="text-white" size="32"></ng-icon>
             </div>
             <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">{{ badge.name }}</h3>
             <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{ badge.description }}</p>
             <span
                 class="text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/30 px-3 py-1 rounded-full">
-                {{ badge.pointsRequired }} Points Required
+                Earned
             </span>
         </div>
         }
         } @else {
         <div class="col-span-full py-12 text-center text-gray-500 dark:text-gray-400">
-            You haven't earned any badges yet. Complete labs to earn points and unlock badges!
+            {{ isMyProfile ? "You haven't earned any badges yet. Complete labs to earn points and unlock badges!" :
+            "This user hasn't earned any badges yet." }}
         </div>
         }
     </div>

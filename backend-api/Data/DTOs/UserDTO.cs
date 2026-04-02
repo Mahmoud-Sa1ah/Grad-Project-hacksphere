@@ -11,4 +11,10 @@ public class UserDTO
     public int Points { get; set; }
     public int CompletedRooms { get; set; }
     public int Streak { get; set; }
+    public string? GithubUrl { get; set; }
+    public string? TwitterUrl { get; set; }
+    public string? LinkedinUrl { get; set; }
+    public string? WebsiteUrl { get; set; }
+    public int FollowerCount { get; set; }
+    public int FollowingCount { get; set; }
 }

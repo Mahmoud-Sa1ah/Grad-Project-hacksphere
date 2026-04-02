@@ -15,15 +15,27 @@ public class User
     public DateTime? LastLogin { get; set; }
     public string? ProfilePhoto { get; set; }
     public string? Bio { get; set; }
-    
+
     // Gamification properties
     public int Points { get; set; }
     public int CompletedRooms { get; set; }
     public int Streak { get; set; }
     public DateTime? LastLabSolvedDate { get; set; }
 
+    public string? GithubUrl { get; set; }
+    public string? TwitterUrl { get; set; }
+    public string? LinkedinUrl { get; set; }
+    public string? WebsiteUrl { get; set; }
+
+    public ICollection<UserFollow> Followers { get; set; } = new List<UserFollow>();
+    public ICollection<UserFollow> Following { get; set; } = new List<UserFollow>();
+    public ICollection<UserBadge> UserBadges { get; set; } = new List<UserBadge>();
+
     public Role? Role { get; set; }
-    
+
+    // Onboarding
+    public bool IsFirstTimeUser { get; set; } = true;
+
     public VerificationStatus Status { get; set; } = VerificationStatus.Verified;
 }
 

@@ -163,41 +163,6 @@
             </div>
         </div>
 
-        <!-- Tools Management -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-xl font-semibold text-gray-900 dark:text-white flex items-center space-x-2">
-                    <ng-icon name="lucideShield" class="w-5 h-5"></ng-icon>
-                    <span>Tools Management</span>
-                </h2>
-                <span class="text-sm text-gray-600 dark:text-gray-400">{{ tools.length }} tools</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                @for (tool of tools; track tool.toolId) {
-                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ tool.toolName }}</h3>
-                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">{{ tool.category }}</p>
-                    <p class="text-sm text-gray-700 dark:text-gray-300">{{ tool.description }}</p>
-                    <div class="mt-3 flex space-x-2">
-                        <button class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded">
-                            Edit
-                        </button>
-                        <label
-                            class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded cursor-pointer flex items-center">
-                            <input type="file" accept=".zip,.pdf" class="hidden"
-                                (change)="handleToolUpload($event, tool)">
-                            Upload Package
-                        </label>
-                        <button class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded">
-                            Remove
-                        </button>
-                    </div>
-                </div>
-                }
-            </div>
-        </div>
-
         <!-- Domain Verification Requests -->
         <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between mb-4">

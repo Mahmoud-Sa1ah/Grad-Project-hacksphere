@@ -32,7 +32,7 @@ public class NotificationService : INotificationService
     public async Task<List<Notification>> GetUserNotificationsAsync(int userId, bool unreadOnly = false)
     {
         var query = _context.Notifications.Where(n => n.UserId == userId);
-        
+
         if (unreadOnly)
         {
             query = query.Where(n => !n.IsRead);

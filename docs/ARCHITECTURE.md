@@ -1,10 +1,10 @@
-# PentestHub Architecture
+# HackSphere Architecture
 
 ## System Overview
 
-PentestHub is a full-stack cybersecurity pentesting platform with three main components:
+HackSphere is a full-stack cybersecurity pentesting platform with three main components:
 
-1. **React Frontend** - User interface and real-time updates
+1. **Angular Frontend** - User interface and real-time updates
 2. **ASP.NET Core Backend** - REST API, SignalR hubs, and business logic
 3. **C# Launcher Client** - Portable tool execution engine
 
@@ -12,7 +12,7 @@ PentestHub is a full-stack cybersecurity pentesting platform with three main com
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    React Frontend (Vite)                     │
+│                    Angular Frontend (Vite)                   │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
 │  │ Dashboard│  │  Tools   │  │   Labs   │  │    AI    │  │
 │  └──────────┘  └──────────┘  └──────────┘  └──────────┘  │
@@ -80,6 +80,11 @@ PentestHub is a full-stack cybersecurity pentesting platform with three main com
 - **SignalR Notification Hub**: Pushes notifications to frontend users
 - **Frontend SignalR Client**: Receives real-time updates and updates UI
 
+## Moderation Workflow
+
+- **Deferred Reporting**: Users can report content; a 3-second undo timer allows cancellation before submission.
+- **Support Dashboard**: Reports are routed to a specialized support dashboard for review.
+
 ## Security Architecture
 
 - **JWT Authentication**: All API endpoints require valid JWT token
@@ -92,7 +97,7 @@ PentestHub is a full-stack cybersecurity pentesting platform with three main com
 
 - **Users**: Authentication and user information
 - **Roles**: Role-based access control
-- **Tools**: 60+ predefined pentesting tools
+- **Tools**: 60+ predefined pentesting tools (Categorized)
 - **ScanHistory**: Scan execution records with AI analysis
 - **Reports**: Generated PDF reports
 - **Labs**: Security challenges
@@ -103,15 +108,13 @@ PentestHub is a full-stack cybersecurity pentesting platform with three main com
 ## Technology Stack
 
 ### Frontend
-- React 18
+- Angular 19
 - TypeScript
-- Vite
 - TailwindCSS
-- React Router
-- Zustand (State Management)
-- Axios (HTTP Client)
+- RxJS & Signals
+- NgRx (Optional for complex state)
 - SignalR Client
-- React Hot Toast
+- Lucide Angular (Icons)
 
 ### Backend
 - ASP.NET Core 9
@@ -124,14 +127,14 @@ PentestHub is a full-stack cybersecurity pentesting platform with three main com
 
 ### Launcher
 - .NET 9 Console Application
-- SignalR Client
+- SignalR Client (Native)
 - Process Management
 
 ## Deployment Architecture
 
 ### Development
-- Frontend: `localhost:5173` (Vite dev server)
-- Backend: `localhost:5000` (Kestrel)
+- Frontend: `localhost:4200` (Angular CLI server)
+- Backend: `localhost:53812` (Kestrel)
 - Launcher: Local executable
 
 ### Production

@@ -1,0 +1,144 @@
+<!-- Dark backdrop -->
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+
+    <!-- Card -->
+    <div class="mini-profile-card">
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading profile...</p>
+        </div>
+
+        <!-- Loaded State -->
+        <ng-container *ngIf="!loading && profile">
+
+            <!-- Close button -->
+            <button class="close-btn" (click)="close.emit()" aria-label="Close">
+                <ng-icon name="lucideX" size="18"></ng-icon>
+            </button>
+
+            <!-- Header: Avatar + hacker title -->
+            <div class="card-header">
+                <div class="avatar-wrapper">
+                    <img *ngIf="profile.profilePhoto" [src]="profile.profilePhoto" [alt]="profile.name"
+                        class="avatar-img" />
+                    <div *ngIf="!profile.profilePhoto" class="avatar-placeholder">
+                        {{ profile.name.charAt(0).toUpperCase() }}
+                    </div>
+                    <!-- Online indicator -->
+                    <span class="online-dot"></span>
+                </div>
+
+                <div class="user-info">
+                    <h3 class="user-name">{{ profile.name }}</h3>
+
+                    <!-- Hacker Title Badge -->
+                    <span *ngIf="hackerTitle" class="title-badge" [ngClass]="hackerTitle.badgeClass">
+                        {{ hackerTitle.hexCode }} {{ hackerTitle.title }}
+                    </span>
+
+                    <!-- Role -->
+                    <span class="role-badge" [ngClass]="{
+                        'role-admin': profile.role === 'Admin',
+                        'role-pro': profile.role === 'Professional',
+                        'role-user': profile.role === 'User'
+                    }">{{ profile.role }}</span>
+                </div>
+            </div>
+
+            <!-- Bio -->
+            <p *ngIf="profile.bio" class="bio-text">{{ profile.bio }}</p>
+
+            <!-- Stats row -->
+            <div class="stats-row">
+                <div class="stat-item">
+                    <ng-icon name="lucideTrophy" size="16" class="text-yellow-400"></ng-icon>
+                    <span class="stat-value">{{ profile.points | number }}</span>
+                    <span class="stat-label">XP</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <ng-icon name="lucideTarget" size="16" class="text-cyan-400"></ng-icon>
+                    <span class="stat-value">{{ profile.completedRooms }}</span>
+                    <span class="stat-label">Labs</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <ng-icon name="lucideFlame" size="16" class="text-orange-400"></ng-icon>
+                    <span class="stat-value">{{ profile.streak }}</span>
+                    <span class="stat-label">Streak</span>
+                </div>
+            </div>
+
+            <!-- Followers / Following -->
+            <div class="follow-counts">
+                <div class="follow-count-item">
+                    <span class="count-number">{{ profile.followerCount | number }}</span>
+                    <span class="count-label">Followers</span>
+                </div>
+                <div class="follow-count-item">
+                    <span class="count-number">{{ profile.followingCount | number }}</span>
+                    <span class="count-label">Following</span>
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="social-row"
+                *ngIf="profile.githubUrl || profile.twitterUrl || profile.linkedinUrl || profile.websiteUrl">
+                <a *ngIf="profile.githubUrl" [href]="profile.githubUrl" target="_blank" class="social-link github"
+                    title="GitHub">
+                    <ng-icon name="lucideGithub" size="16"></ng-icon>
+                </a>
+                <a *ngIf="profile.twitterUrl" [href]="profile.twitterUrl" target="_blank" class="social-link twitter"
+                    title="Twitter / X">
+                    <ng-icon name="lucideTwitter" size="16"></ng-icon>
+                </a>
+                <a *ngIf="profile.linkedinUrl" [href]="profile.linkedinUrl" target="_blank" class="social-link linkedin"
+                    title="LinkedIn">
+                    <ng-icon name="lucideLinkedin" size="16"></ng-icon>
+                </a>
+                <a *ngIf="profile.websiteUrl" [href]="profile.websiteUrl" target="_blank" class="social-link website"
+                    title="Website">
+                    <ng-icon name="lucideGlobe" size="16"></ng-icon>
+                </a>
+            </div>
+
+            <!-- Badges row -->
+            <div class="badges-row" *ngIf="profile.badges.length > 0">
+                <div *ngFor="let badge of profile.badges.slice(0, 5)" class="badge-chip" [title]="badge.name">
+                    <ng-icon name="lucideAward" size="14" class="text-purple-400"></ng-icon>
+                    <span>{{ badge.name }}</span>
+                    <button class="badge-share-btn" (click)="shareBadge(badge)" title="Share badge">
+                        <ng-icon name="lucideShare2" size="11"></ng-icon>
+                    </button>
+                </div>
+                <span *ngIf="profile.badges.length > 5" class="more-badges">
+                    +{{ profile.badges.length - 5 }} more
+                </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <!-- Follow / Unfollow (hidden if viewing own profile) -->
+                <button *ngIf="!isSelf" class="btn-follow" [class.followed]="profile.isFollowing"
+                    [disabled]="followLoading" (click)="toggleFollow()">
+                    <ng-icon [name]="profile.isFollowing ? 'lucideUserCheck' : 'lucideUserPlus'" size="16"></ng-icon>
+                    <span>{{ followLoading ? '...' : (profile.isFollowing ? 'Unfollow' : 'Follow') }}</span>
+                </button>
+
+                <!-- View Full Profile -->
+                <a [routerLink]="['/profile', username || userId]" class="btn-view-profile" (click)="close.emit()">
+                    <ng-icon name="lucideExternalLink" size="14"></ng-icon>
+                    <span>View Profile</span>
+                </a>
+
+                <!-- Share Profile -->
+                <button class="btn-share" (click)="shareProfile()" title="Share profile">
+                    <ng-icon name="lucideShare2" size="14"></ng-icon>
+                </button>
+            </div>
+
+        </ng-container>
+    </div>
+</div>

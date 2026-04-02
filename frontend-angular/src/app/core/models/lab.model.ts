@@ -1,6 +1,7 @@
 export interface Lab {
     labId: number;
     title: string;
+    slug: string;
     description: string;
     difficulty: string;
     category: string;
@@ -10,6 +11,7 @@ export interface Lab {
     downloadPath?: string;
     dockerImage?: string;
     containerPort?: number;
+    durationMinutes?: number;
 }
 
 export interface LabResult {

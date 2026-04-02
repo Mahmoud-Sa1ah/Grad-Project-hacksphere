@@ -1,0 +1,69 @@
+<!-- Overlay Container -->
+<div *ngIf="showBubble" class="onboarding-overlay" (click)="$event.stopPropagation()">
+
+    <!-- Spotlight Cutout (Hole + Dimer) -->
+    <div class="spotlight-cutout" [style.top.px]="spotlightRect.top" [style.left.px]="spotlightRect.left"
+        [style.width.px]="spotlightRect.width" [style.height.px]="spotlightRect.height">
+    </div>
+
+    <!-- Floating Glassmorphism Bubble -->
+    <div class="tour-bubble" [ngClass]="'arrow-' + bubbleArrow" [style.top.px]="bubblePosition.top"
+        [style.left.px]="bubblePosition.left">
+
+        <!-- Header -->
+        <div class="bubble-header">
+            <div class="ai-icon-wrapper">
+                <svg class="ai-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" opacity="0.3" />
+                    <path d="M12 16V12M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <div class="bubble-title-area">
+                <span class="bubble-title">{{ currentStep?.title || 'Guided Tour' }}</span>
+                <span class="step-badge">Phase {{ currentStepIndex + 1 }} / {{ totalSteps }}</span>
+            </div>
+            <!-- Top Close Button -->
+            <button class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors"
+                (click)="dismiss()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="progress"></div>
+        </div>
+
+        <!-- Message -->
+        <div class="bubble-body">
+            <p class="typed-text">
+                {{ displayedText }}<span class="cursor" *ngIf="isTyping">|</span>
+            </p>
+        </div>
+
+        <!-- Step Dots -->
+        <div class="step-dots">
+            <span *ngFor="let step of steps; let i = index" class="dot" [class.active]="i === currentStepIndex">
+            </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="bubble-actions">
+            <div class="flex gap-2">
+                <button class="btn-dismiss" (click)="prevStep()" *ngIf="currentStepIndex > 0">Back</button>
+                <button class="btn-dismiss" (click)="dismiss()">Skip Tour</button>
+            </div>
+            <div class="flex gap-2">
+                <button class="btn-next" (click)="nextStep()" *ngIf="currentStepIndex < totalSteps - 1">
+                    {{ isTyping ? 'Skip' : 'Next Step' }}
+                </button>
+                <button class="btn-next btn-finish" (click)="dismiss()"
+                    *ngIf="currentStepIndex === totalSteps - 1 && !isTyping">
+                    Done 🎉
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

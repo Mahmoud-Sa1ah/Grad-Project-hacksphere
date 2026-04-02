@@ -83,7 +83,7 @@ export class ToolsListComponent implements OnInit {
   }
 
   handleRunTool(tool: Tool) {
-    this.router.navigate(['/tools', tool.toolId]);
+    this.router.navigate(['/tools', tool.slug]);
   }
 
   handleDownloadTool(tool: Tool) {
