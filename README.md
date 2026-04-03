@@ -62,15 +62,9 @@ A comprehensive full-stack pentesting platform built with Angular, ASP.NET Core,
    ```bash
    cd frontend-angular
    ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
 3. Start development server:
    ```bash
-   npm run dev
+   npm start
    ```
 
    The frontend will be available at `http://localhost:4200`
